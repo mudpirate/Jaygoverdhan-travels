@@ -353,7 +353,7 @@ a { color: inherit; }
 .auth { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); min-height: 100dvh; background: #fff; }
 .auth-hero {
   position: sticky; top: 0; height: 100dvh; min-height: 640px; overflow: hidden;
-  display: flex; flex-direction: column; padding: clamp(26px, 3.2vw, 42px) clamp(22px, 4vw, 54px) 0;
+  display: flex; flex-direction: column; padding: clamp(20px, 2.5vw, 34px) clamp(22px, 4vw, 54px) 0;
   background: var(--ink); color: #fff;
 }
 .auth-hero::before {
@@ -364,20 +364,20 @@ a { color: inherit; }
   mask-image: linear-gradient(to bottom, #000, transparent 58%);
 }
 .auth-hero__inner { position: relative; z-index: 2; display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.auth-copy { padding: clamp(28px, 6vh, 70px) 0 clamp(22px, 3.5vh, 34px); max-width: 760px; }
+.auth-copy { padding: clamp(18px, 3vh, 36px) 0 clamp(16px, 2.4vh, 26px); max-width: 760px; flex: none; }
 .auth-copy .eyebrow { color: #b9b9b9; }
 .auth-copy .eyebrow::before { content: ""; width: 22px; height: 1px; background: #777; }
 .auth-copy h1 {
-  margin-top: 18px; font-size: clamp(3rem, 5.5vw, 6.1rem); line-height: .9;
+  margin-top: 14px; font-size: clamp(2.55rem, 4.7vw, 4.9rem); line-height: .92;
   letter-spacing: -.06em; font-weight: 700; color: #fff;
 }
 .auth-copy h1 em { display: inline-block; font-weight: 400; letter-spacing: -.045em; }
-.auth-copy p { margin-top: clamp(16px, 2.6vh, 24px); max-width: 49ch; color: #b3b3b3; font-size: clamp(14px, 1.1vw, 16.5px); line-height: 1.62; }
-.auth-points { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 28px); flex-wrap: wrap; margin-top: clamp(18px, 3vh, 28px); padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .15); max-width: 620px; }
+.auth-copy p { margin-top: clamp(12px, 1.8vh, 18px); max-width: 49ch; color: #b3b3b3; font-size: clamp(13.5px, 1.05vw, 15.5px); line-height: 1.58; }
+.auth-points { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 28px); flex-wrap: wrap; margin-top: clamp(14px, 2vh, 22px); padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .15); max-width: 620px; }
 .auth-point { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: #d6d6d6; white-space: nowrap; }
 .auth-point i { font-style: normal; font-family: var(--mono); font-size: 9.5px; color: #7f7f7f; letter-spacing: .06em; }
-.hero-media { position: relative; margin: auto calc(-1 * clamp(22px, 4vw, 54px)) 0; height: clamp(190px, 30vh, 325px); flex: none; overflow: hidden; background: #161616; }
-.hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 56%; filter: grayscale(1) contrast(1.09) brightness(.82); transform: scale(1.01); }
+.hero-media { position: relative; margin: 0 calc(-1 * clamp(22px, 4vw, 54px)); flex: 1 1 50%; min-height: clamp(280px, 48dvh, 540px); overflow: hidden; background: #161616; }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; filter: grayscale(1) contrast(1.09) brightness(.82); transform: scale(1.01); }
 .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, .5) 0%, rgba(10, 10, 10, 0) 38%, rgba(10, 10, 10, .62) 100%); pointer-events: none; }
 .hero-board {
   position: absolute; right: clamp(16px, 3vw, 38px); bottom: 24px; z-index: 2;
@@ -1072,9 +1072,9 @@ a { color: inherit; }
 }
 @media (max-width: 1040px) {
   .auth { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
-  .auth-copy h1 { font-size: clamp(2.7rem, 5.4vw, 4.4rem); }
+  .auth-copy h1 { font-size: clamp(2.4rem, 4.5vw, 3.8rem); }
   .hero-caption { display: none; }
-  .hero-media { height: clamp(170px, 26vh, 260px); }
+  .hero-media { min-height: clamp(260px, 46dvh, 440px); }
   .hero-board { right: 16px; bottom: 16px; }
   .auth-points { gap: 12px 20px; }
   .topbar__tags { display: none; }
@@ -1083,12 +1083,12 @@ a { color: inherit; }
 @media (max-width: 960px) {
   .auth { grid-template-columns: minmax(0, 1fr); }
   .auth-hero { position: relative; height: auto; min-height: 0; padding: 22px 22px 0; }
-  .auth-copy { padding: 30px 0 24px; }
+  .auth-copy { padding: 24px 0 20px; }
   .auth-copy h1 { font-size: clamp(2.65rem, 8.6vw, 4.4rem); }
   .auth-copy h1 br { display: none; }
   .auth-copy p { font-size: 14px; margin-top: 14px; max-width: 56ch; }
   .auth-points { display: none; }
-  .hero-media { height: clamp(150px, 28vw, 230px); margin: 0 -22px; }
+  .hero-media { flex: none; min-height: 0; height: clamp(240px, 50vw, 360px); margin: 0 -22px; }
   .hero-board { width: min(270px, 65%); padding: 11px 13px; bottom: 14px; right: 14px; }
   .hero-board__route { font-size: 15px; margin-top: 8px; }
   .hero-board__bid strong { font-size: 18px; }
@@ -1190,7 +1190,7 @@ a { color: inherit; }
   .form-actions__right { margin-left: 0; flex-direction: column-reverse; align-items: stretch; }
   .form-actions__right .btn, .form-actions > .btn { width: 100%; }
   .hero-board { display: none; }
-  .hero-media { height: 150px; }
+  .hero-media { height: 240px; }
   .auth-hero { padding: 20px 18px 0; }
   .auth-panel { padding: 24px 18px 32px; }
   .truck-title-btn h3 { font-size: 18px; }
@@ -1201,12 +1201,12 @@ a { color: inherit; }
   .request-head { gap: 10px; }
 }
 @media (max-height: 760px) and (min-width: 961px) {
-  .auth-hero { padding-top: 24px; }
-  .auth-copy { padding: 22px 0 18px; }
-  .auth-copy h1 { font-size: clamp(2.6rem, 4.9vw, 5rem); }
-  .auth-copy p { margin-top: 12px; font-size: 14px; }
-  .auth-points { margin-top: 14px; padding-top: 13px; }
-  .hero-media { height: clamp(150px, 24vh, 230px); }
+  .auth-hero { padding-top: 18px; }
+  .auth-copy { padding: 14px 0 14px; }
+  .auth-copy h1 { margin-top: 10px; font-size: clamp(2.2rem, 4.1vw, 3.8rem); }
+  .auth-copy p { margin-top: 10px; font-size: 13.5px; }
+  .auth-points { margin-top: 10px; padding-top: 10px; }
+  .hero-media { flex: 1 1 48%; min-height: clamp(250px, 46dvh, 360px); }
   .auth-panel { padding-top: 26px; padding-bottom: 26px; }
   .demo-box { margin-top: 16px; padding-top: 14px; }
   .demo-row { padding-top: 6px; padding-bottom: 6px; }
