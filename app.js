@@ -2423,16 +2423,16 @@
       const accepted = bids.filter((b) => b.status === 'accepted').length;
       return `<tr>
         <td><div class="cell-main">${avatarHTML(u.name, 'sm', toneFor(u.id))}<div><strong>${esc(u.name)}</strong><span>${esc(u.email || 'No email on file')}</span></div></div></td>
-        <td>${esc(fmtMobile(u.phone || '—'))}<span class="cell-sub">${k.altMobile ? `Alt ${esc(fmtMobile(k.altMobile))}` : 'No alternate number'}</span></td>
-        <td>${esc(u.city || '—')}<span class="cell-sub">Joined ${esc(fmtShortDate(u.createdAt))}</span></td>
-        <td>${k.aadhaarNumber ? `<span class="cell-mono">${esc(maskAadhaar(k.aadhaarNumber))}</span>` : '<span class="cell-sub">Not submitted</span>'}</td>
-        <td><div class="tag-row">${userTagsHTML(u)}</div></td>
-        <td><strong>${bids.length}</strong><span class="cell-sub">${accepted ? `${accepted} accepted` : 'None accepted'}</span></td>
-        <td><button type="button" class="btn btn--outline btn--xs" data-action="view-customer" data-id="${esc(u.id)}">Open</button></td>
+        <td data-label="Contact"><div>${esc(fmtMobile(u.phone || '—'))}<span class="cell-sub">${k.altMobile ? `Alt ${esc(fmtMobile(k.altMobile))}` : 'No alternate number'}</span></div></td>
+        <td data-label="City & joined"><div>${esc(u.city || '—')}<span class="cell-sub">Joined ${esc(fmtShortDate(u.createdAt))}</span></div></td>
+        <td data-label="Aadhaar">${k.aadhaarNumber ? `<span class="cell-mono">${esc(maskAadhaar(k.aadhaarNumber))}</span>` : '<span class="cell-sub">Not submitted</span>'}</td>
+        <td data-label="KYC & tags"><div class="tag-row">${userTagsHTML(u)}</div></td>
+        <td data-label="Bids"><div><strong>${bids.length}</strong><span class="cell-sub">${accepted ? `${accepted} accepted` : 'None accepted'}</span></div></td>
+        <td class="cell-action"><button type="button" class="btn btn--outline btn--xs" data-action="view-customer" data-id="${esc(u.id)}">Open</button></td>
       </tr>`;
     }).join('');
     const tableHTML = active.list.length
-      ? `<div class="table-card"><div class="table-scroll"><table class="data-table" style="min-width:860px">
+      ? `<div class="table-card"><div class="table-scroll"><table class="data-table data-table--cards" style="min-width:860px">
           <thead><tr><th>Customer</th><th>Contact</th><th>City &amp; joined</th><th>Aadhaar</th><th>KYC &amp; tags</th><th>Bids</th><th></th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div></div>`
@@ -2504,17 +2504,17 @@
       const owner = ownerOf(truck);
       return `<tr>
         <td><div class="cell-main">${avatarHTML(bidder.name, 'sm', toneFor(bidder.id))}<div><strong>${esc(bidder.name)}</strong><span>${esc(fmtMobile(bidder.phone || bidder.kyc?.altMobile))}</span></div></div></td>
-        <td><strong style="font-weight:600">${esc(truck.title)}</strong><span class="cell-sub">${esc(truck.rcNumber || '')}</span></td>
-        <td>${esc(owner?.companyName || owner?.name || '—')}<span class="cell-sub">${esc(truck.fromCity)} → ${esc(truck.toCity)}</span></td>
-        <td><span class="cell-money">${fmtMoney(bid.amount)}</span><span class="cell-sub">Base ${fmtMoney(truck.baseFare)}</span></td>
-        <td>${esc(fmtShortDate(bid.pickupDate))}</td>
-        <td>${bidStatusTag(bid.status)}</td>
-        <td><span class="cell-sub" style="margin-top:0">${esc(timeAgo(bid.updatedAt || bid.createdAt))}</span></td>
-        <td><button type="button" class="btn btn--outline btn--xs" data-action="view-bid-detail" data-id="${esc(bid.id)}">Open</button></td>
+        <td data-label="Truck"><div><strong style="font-weight:600">${esc(truck.title)}</strong><span class="cell-sub">${esc(truck.rcNumber || '')}</span></div></td>
+        <td data-label="Route"><div>${esc(owner?.companyName || owner?.name || '—')}<span class="cell-sub">${esc(truck.fromCity)} → ${esc(truck.toCity)}</span></div></td>
+        <td data-label="Amount"><div><span class="cell-money">${fmtMoney(bid.amount)}</span><span class="cell-sub">Base ${fmtMoney(truck.baseFare)}</span></div></td>
+        <td data-label="Pickup">${esc(fmtShortDate(bid.pickupDate))}</td>
+        <td data-label="Status">${bidStatusTag(bid.status)}</td>
+        <td data-label="Updated"><span class="cell-sub" style="margin-top:0">${esc(timeAgo(bid.updatedAt || bid.createdAt))}</span></td>
+        <td class="cell-action"><button type="button" class="btn btn--outline btn--xs" data-action="view-bid-detail" data-id="${esc(bid.id)}">Open</button></td>
       </tr>`;
     }).join('');
     const table = sorted.length
-      ? `<div class="table-card"><div class="table-scroll"><table class="data-table" style="min-width:940px">
+      ? `<div class="table-card"><div class="table-scroll"><table class="data-table data-table--cards" style="min-width:940px">
           <thead><tr><th>Bidder</th><th>Truck</th><th>Transporter &amp; route</th><th>Amount</th><th>Pickup</th><th>Status</th><th>Updated</th><th></th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div></div>`
