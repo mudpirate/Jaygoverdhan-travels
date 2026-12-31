@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'jgrl_state_v1';
+  const STORAGE_KEY = 'jgrl_state_v2';
   const SESSION_KEY = 'jgrl_session_v1';
   const DEMO_OTP = '123456';
   const MAX_TRUCK_PHOTOS = 4;
@@ -165,10 +165,11 @@
     const line2 = safe(addr.slice(2).join(', '));
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460">
       <rect width="760" height="460" fill="#f3f3f3"/>
-      <rect x="16" y="16" width="728" height="428" rx="18" fill="#ffffff" stroke="#111111" stroke-width="2"/>
-      <rect x="16" y="16" width="728" height="78" rx="18" fill="#0a0a0a"/>
-      <rect x="16" y="74" width="728" height="20" fill="#0a0a0a"/>
-      <text x="46" y="52" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="4" fill="#ffffff">DEMO AADHAAR</text>
+      <rect x="16" y="16" width="728" height="428" rx="18" fill="#ffffff" stroke="#171412" stroke-width="2"/>
+      <rect x="16" y="16" width="728" height="78" rx="18" fill="#171412"/>
+      <rect x="16" y="74" width="728" height="20" fill="#171412"/>
+      <rect x="16" y="91" width="728" height="4" fill="#f59e0b"/>
+      <text x="46" y="52" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="4" fill="#fbbf24">DEMO AADHAAR</text>
       <text x="46" y="75" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="2" fill="#a8a8a8">SAMPLE DOCUMENT · NOT A GOVERNMENT ID</text>
       <rect x="46" y="126" width="154" height="184" rx="10" fill="#e9e9e9" stroke="#bcbcbc" stroke-width="1.5"/>
       <text x="123" y="224" text-anchor="middle" font-family="Georgia, serif" font-size="54" font-style="italic" fill="#555555">${esc(ini)}</text>
@@ -253,7 +254,7 @@
       {
         id: 't_1', transporterId: 'u_gurpreet', title: 'Ashok Leyland 3520', bodyType: 'Flatbed Trailer',
         capacity: 35, wheels: '10-wheeler', fromCity: 'Ludhiana, Punjab', toCity: 'Jaipur, Rajasthan',
-        baseFare: 38000, availableFrom: daysFromNow(1), images: ['assets/truck-leyland.jpg', 'assets/truck-flatbed.jpg'],
+        baseFare: 38000, availableFrom: daysFromNow(1), images: ['assets/truck-leyland.jpg', 'assets/truck-flatbed.jpg', 'assets/hero.jpg'],
         ...papers('PB 10 AB 3520', 'PUC/PB/24/884210', 96, 'ICICI-LOM-5520198', 214, 'NP-PB-2024-1187', 164, 'FIT-PB-24-77120', 322),
         features: ['GPS tracking', 'FASTag', 'Driver included'],
         notes: 'Highway-ready tractor-trailer. Driver included, permits valid pan-India. Loading assistance available at both ends.',
@@ -262,7 +263,7 @@
       {
         id: 't_2', transporterId: 'u_gurpreet', title: 'Ashok Leyland 3718', bodyType: 'Open Body',
         capacity: 25, wheels: '12-wheeler', fromCity: 'Delhi, Delhi', toCity: 'Chandigarh, Punjab',
-        baseFare: 26000, availableFrom: daysFromNow(0), images: ['assets/truck-highway.jpg'],
+        baseFare: 26000, availableFrom: daysFromNow(0), images: ['assets/truck-highway.jpg', 'assets/hero.jpg'],
         ...papers('HR 55 AC 3718', 'PUC/HR/24/771903', 62, 'HDFC-ERGO-8842311', 178, 'NP-HR-2023-5520', 128, 'FIT-HR-24-41209', 284),
         features: ['GPS tracking', 'FASTag', 'Driver included', 'Helper included'],
         notes: 'Open-body cargo truck for bricks, steel and palletised goods. Tarpaulin covers available on request.',
@@ -271,7 +272,7 @@
       {
         id: 't_3', transporterId: 'u_gurpreet', title: 'Tata LPT 3118', bodyType: 'Container',
         capacity: 18, wheels: '12-wheeler', fromCity: 'Ahmedabad, Gujarat', toCity: 'Indore, Madhya Pradesh',
-        baseFare: 21500, availableFrom: daysFromNow(1), images: ['assets/truck-container.jpg'],
+        baseFare: 21500, availableFrom: daysFromNow(1), images: ['assets/truck-container.jpg', 'assets/truck-refrigerated.jpg'],
         ...papers('GJ 18 BT 3118', 'PUC/GJ/24/660418', 118, 'BAJAJ-ALLIANZ-7731204', 243, 'NP-GJ-2024-8812', 191, 'FIT-GJ-24-33918', 301),
         features: ['GPS tracking', 'FASTag', 'Driver included'],
         notes: '32 ft closed container for dry goods and retail stock. Sealed at origin, delivered at destination.',
@@ -280,7 +281,7 @@
       {
         id: 't_4', transporterId: 'u_ramesh', title: 'BharatBenz 3532R', bodyType: 'Flatbed Trailer',
         capacity: 35, wheels: '14-wheeler', fromCity: 'Chennai, Tamil Nadu', toCity: 'Bengaluru, Karnataka',
-        baseFare: 31000, availableFrom: daysFromNow(0), images: ['assets/truck-flatbed.jpg'],
+        baseFare: 31000, availableFrom: daysFromNow(0), images: ['assets/truck-flatbed.jpg', 'assets/truck-leyland.jpg'],
         ...papers('TN 09 CD 3532', 'PUC/TN/24/550198', 83, 'TATA-AIG-6620447', 199, 'NP-TN-2023-7781', 154, 'FIT-TN-24-29815', 266),
         features: ['GPS tracking', 'FASTag', 'Driver included'],
         notes: 'Low-bed flatbed for machinery and project cargo. Strapping and lashing included.',
@@ -289,7 +290,7 @@
       {
         id: 't_5', transporterId: 'u_ramesh', title: 'Tata Prima 2830.K', bodyType: 'Tanker',
         capacity: 28, wheels: '12-wheeler', fromCity: 'Surat, Gujarat', toCity: 'Nagpur, Maharashtra',
-        baseFare: 28500, availableFrom: daysFromNow(2), images: ['assets/truck-tanker.jpg'],
+        baseFare: 28500, availableFrom: daysFromNow(2), images: ['assets/truck-tanker.jpg', 'assets/truck-highway.jpg'],
         ...papers('GJ 05 DT 2830', 'PUC/GJ/24/921044', 74, 'NEWINDIA-4420981', 132, 'NP-GJ-2024-1174', 172, 'FIT-GJ-24-61022', 356),
         features: ['GPS tracking', 'FASTag', 'Driver included'],
         notes: 'Stainless steel tanker for non-hazardous liquids. Cleaning certificate available on request.',
@@ -298,7 +299,7 @@
       {
         id: 't_6', transporterId: 'u_ramesh', title: 'Tata LPT 1613', bodyType: 'Refrigerated',
         capacity: 12, wheels: '10-wheeler', fromCity: 'Pune, Maharashtra', toCity: 'Mumbai, Maharashtra',
-        baseFare: 18500, availableFrom: daysFromNow(0), images: ['assets/truck-refrigerated.jpg'],
+        baseFare: 18500, availableFrom: daysFromNow(0), images: ['assets/truck-refrigerated.jpg', 'assets/truck-container.jpg'],
         ...papers('MH 12 EF 1613', 'PUC/MH/24/308812', 101, 'ICICI-LOM-2290461', 187, 'NP-MH-2024-6620', 142, 'FIT-MH-24-18603', 278),
         features: ['GPS tracking', 'FASTag', 'Driver included'],
         notes: 'Temperature-controlled 20 ft container for pharma and perishables. 2–8°C range.',
@@ -313,7 +314,7 @@
         status: 'pending', createdAt: agoH(1.5), updatedAt: agoH(1.5), decidedAt: null, declinedReason: null
       },
       {
-        id: 'b_2', truckId: 't_1', userId: 'u_priya', amount: 34200, pickupDate: daysFromNow(4),
+        id: 'b_2', truckId: 't_1', userId: 'u_priya', amount: 35800, pickupDate: daysFromNow(4),
         note: 'Textile bales, around 14 tonnes. Can load Friday morning.',
         status: 'pending', createdAt: agoH(4), updatedAt: agoH(4), decidedAt: null, declinedReason: null
       },
@@ -321,22 +322,43 @@
         id: 'b_3', truckId: 't_6', userId: 'u_kabir', amount: 19000, pickupDate: daysFromNow(2),
         note: 'Pharma load, temperature log required.',
         status: 'accepted', createdAt: agoH(30), updatedAt: agoH(24), decidedAt: agoH(24), declinedReason: null
+      },
+      {
+        id: 'b_4', truckId: 't_2', userId: 'u_priya', amount: 27200, pickupDate: daysFromNow(2),
+        note: 'TMT steel bars, 20 tonnes. Crane ready at warehouse.',
+        status: 'pending', createdAt: agoH(3), updatedAt: agoH(3), decidedAt: null, declinedReason: null
+      },
+      {
+        id: 'b_5', truckId: 't_3', userId: 'u_aarav', amount: 22000, pickupDate: daysFromNow(2),
+        note: 'Packed FMCG cartons, sealed lock required.',
+        status: 'pending', createdAt: agoH(5), updatedAt: agoH(5), decidedAt: null, declinedReason: null
+      },
+      {
+        id: 'b_6', truckId: 't_4', userId: 'u_kabir', amount: 30500, pickupDate: daysFromNow(1),
+        note: 'CNC lathe unit, 22 tonnes with wooden crating.',
+        status: 'pending', createdAt: agoH(6), updatedAt: agoH(6), decidedAt: null, declinedReason: null
+      },
+      {
+        id: 'b_7', truckId: 't_5', userId: 'u_priya', amount: 29400, pickupDate: daysFromNow(3),
+        note: 'Food-grade edible oil batch, 24 KL.',
+        status: 'pending', createdAt: agoH(7), updatedAt: agoH(7), decidedAt: null, declinedReason: null
       }
     ];
 
     const notifications = [
       { id: 'n_01', userId: 'u_gurpreet', type: 'bid', title: 'New bid from Aarav Mehta', body: '₹36,500 for Ashok Leyland 3520 · Ludhiana → Jaipur', link: 'requests', read: false, createdAt: agoH(1.5) },
-      { id: 'n_02', userId: 'u_gurpreet', type: 'bid', title: 'New bid from Priya Nair', body: '₹34,200 for Ashok Leyland 3520 · Ludhiana → Jaipur', link: 'requests', read: true, createdAt: agoH(4) },
+      { id: 'n_02', userId: 'u_gurpreet', type: 'bid', title: 'New bid from Priya Nair', body: '₹27,200 for Ashok Leyland 3718 · Delhi → Chandigarh', link: 'requests', read: false, createdAt: agoH(3) },
       { id: 'n_03', userId: 'u_aarav', type: 'kyc', title: 'KYC approved', body: 'Your documents were verified. Trucks are now unlocked.', link: 'browse', read: true, createdAt: agoD(9) },
       { id: 'n_04', userId: 'u_aarav', type: 'bid', title: 'Bid submitted', body: '₹36,500 for Ashok Leyland 3520 is awaiting Gurpreet’s response.', link: 'my-bids', read: true, createdAt: agoH(1.4) },
-      { id: 'n_05', userId: 'u_priya', type: 'bid', title: 'Bid submitted', body: '₹34,200 for Ashok Leyland 3520 is awaiting Gurpreet’s response.', link: 'my-bids', read: true, createdAt: agoH(3.9) },
+      { id: 'n_05', userId: 'u_priya', type: 'bid', title: 'Bid submitted', body: '₹27,200 for Ashok Leyland 3718 is awaiting Gurpreet’s response.', link: 'my-bids', read: true, createdAt: agoH(2.9) },
       { id: 'n_06', userId: 'u_neha', type: 'kyc', title: 'KYC under review', body: 'Amit will review your documents shortly. Trucks unlock after approval.', link: 'verification', read: true, createdAt: agoH(2) },
       { id: 'n_07', userId: 'u_kabir', type: 'booking', title: 'Truck taken — booking confirmed', body: 'Your ₹19,000 bid for Tata LPT 1613 was accepted by Ramesh Yadav.', link: 'my-bids', read: false, createdAt: agoH(24) },
       { id: 'n_08', userId: 'u_ramesh', type: 'booking', title: 'You assigned Tata LPT 1613', body: 'Kabir Singh’s bid of ₹19,000 was accepted. Pickup on ' + fmtDate(daysFromNow(2)) + '.', link: 'requests', read: true, createdAt: agoH(23.8) },
       { id: 'n_09', userId: 'u_admin', type: 'kyc', title: 'New KYC submission', body: 'Neha Sharma submitted Aadhaar and contact details for review.', link: 'verification', read: false, createdAt: agoH(2) },
       { id: 'n_10', userId: 'u_admin', type: 'bid', title: 'New bid on the network', body: 'Aarav Mehta bid ₹36,500 on Ashok Leyland 3520.', link: 'bids', read: true, createdAt: agoH(1.5) },
       { id: 'n_11', userId: 'u_admin', type: 'truck', title: 'New truck listed', body: 'Gurpreet Singh listed Ashok Leyland 3520 on the board.', link: 'transporters', read: true, createdAt: agoD(6) },
-      { id: 'n_12', userId: 'u_admin', type: 'booking', title: 'Booking confirmed', body: 'Kabir Singh booked Tata LPT 1613 from Ramesh Yadav for ₹19,000.', link: 'bids', read: true, createdAt: agoH(24) }
+      { id: 'n_12', userId: 'u_admin', type: 'booking', title: 'Booking confirmed', body: 'Kabir Singh booked Tata LPT 1613 from Ramesh Yadav for ₹19,000.', link: 'bids', read: true, createdAt: agoH(24) },
+      { id: 'n_13', userId: 'u_ramesh', type: 'bid', title: 'New bid from Kabir Singh', body: '₹30,500 for BharatBenz 3532R · Chennai → Bengaluru', link: 'requests', read: false, createdAt: agoH(6) }
     ];
 
     return { version: 1, seededAt: nowISO(), users, trucks, bids, notifications };
@@ -808,7 +830,7 @@
     openModal(`
       <div class="modal-card modal-card--md modal-pad" role="dialog" aria-modal="true" aria-label="Photo credits">
         <div class="modal-head">
-          <div><div class="eyebrow">Credits</div><h2>Photography from the web.</h2><p class="modal-sub">Truck photos are sourced from Wikimedia Commons and shown in black &amp; white through CSS filters. All images remain the work of their respective photographers.</p></div>
+          <div><div class="eyebrow">Credits</div><h2>Photography from the web.</h2><p class="modal-sub">Truck photos are sourced from Wikimedia Commons and shown in full color. All images remain the work of their respective photographers.</p></div>
           <button type="button" class="icon-btn icon-btn--sm icon-btn--plain" data-action="close-modal" aria-label="Close">${icon('x', 16)}</button>
         </div>
         <div class="stack" style="gap:0">
@@ -926,9 +948,9 @@
     if (user.role === 'transporter') return tagHTML('Transporter', { variant: 'muted', iconName: 'truck' });
     const tags = [];
     if (user.kycStatus === 'approved') tags.push(tagHTML('Approved', { variant: 'solid', iconName: 'check' }));
-    else if (user.kycStatus === 'pending') tags.push(tagHTML('KYC in review', { variant: 'muted', iconName: 'clock' }));
-    else if (user.kycStatus === 'rejected') tags.push(tagHTML('KYC rejected', { variant: 'muted', iconName: 'alert' }));
-    else tags.push(tagHTML('KYC to do', { variant: 'muted', iconName: 'clock' }));
+    else if (user.kycStatus === 'pending') tags.push(tagHTML('KYC in review', { variant: 'pending', iconName: 'clock' }));
+    else if (user.kycStatus === 'rejected') tags.push(tagHTML('KYC rejected', { variant: 'danger', iconName: 'alert' }));
+    else tags.push(tagHTML('KYC to do', { variant: 'pending', iconName: 'clock' }));
     if (hasTakenTruck(user.id)) {
       tags.push(tagHTML('Verified+', { variant: 'verified', iconName: 'sparkle' }));
       tags.push(tagHTML('Truck taken', { variant: 'taken', iconName: 'truck' }));
@@ -1175,14 +1197,14 @@
   }
 
   function bidStatusTag(status) {
-    if (status === 'pending') return tagHTML('Awaiting response', { dot: true });
+    if (status === 'pending') return tagHTML('Awaiting response', { variant: 'pending', dot: true });
     if (status === 'accepted') return tagHTML('Accepted', { variant: 'solid', iconName: 'check' });
-    if (status === 'declined') return tagHTML('Not accepted', { variant: 'muted' });
+    if (status === 'declined') return tagHTML('Not accepted', { variant: 'danger' });
     if (status === 'withdrawn') return tagHTML('Withdrawn', { variant: 'muted' });
     return tagHTML(status, { variant: 'muted' });
   }
   function truckStatusTag(truck) {
-    return truck.status === 'booked' ? tagHTML('Booked', { variant: 'solid', iconName: 'lock' }) : tagHTML('Available', { variant: 'gray', dot: true });
+    return truck.status === 'booked' ? tagHTML('Booked', { variant: 'booked', iconName: 'lock' }) : tagHTML('Available', { variant: 'available', dot: true });
   }
   function declineReasonText(bid) {
     if (bid.declinedReason === 'other_truck_taken') return 'Closed because you confirmed another truck.';
