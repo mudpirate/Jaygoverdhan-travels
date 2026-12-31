@@ -1,0 +1,9 @@
+{
+  "name": "jay-govardhan-roadlines",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Front-end only truck rental and bidding demo for Jay Govardhan Road Lines by Amit.",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
