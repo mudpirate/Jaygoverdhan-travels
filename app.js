@@ -165,11 +165,10 @@
     const line2 = safe(addr.slice(2).join(', '));
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460">
       <rect width="760" height="460" fill="#f3f3f3"/>
-      <rect x="16" y="16" width="728" height="428" rx="18" fill="#ffffff" stroke="#171412" stroke-width="2"/>
-      <rect x="16" y="16" width="728" height="78" rx="18" fill="#171412"/>
-      <rect x="16" y="74" width="728" height="20" fill="#171412"/>
-      <rect x="16" y="91" width="728" height="4" fill="#f59e0b"/>
-      <text x="46" y="52" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="4" fill="#fbbf24">DEMO AADHAAR</text>
+      <rect x="16" y="16" width="728" height="428" rx="18" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+      <rect x="16" y="16" width="728" height="78" rx="18" fill="#0a0a0a"/>
+      <rect x="16" y="74" width="728" height="20" fill="#0a0a0a"/>
+      <text x="46" y="52" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="4" fill="#ffffff">DEMO AADHAAR</text>
       <text x="46" y="75" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="2" fill="#a8a8a8">SAMPLE DOCUMENT · NOT A GOVERNMENT ID</text>
       <rect x="46" y="126" width="154" height="184" rx="10" fill="#e9e9e9" stroke="#bcbcbc" stroke-width="1.5"/>
       <text x="123" y="224" text-anchor="middle" font-family="Georgia, serif" font-size="54" font-style="italic" fill="#555555">${esc(ini)}</text>
