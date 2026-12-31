@@ -1148,11 +1148,85 @@ a { color: inherit; }
   margin-top: 4px; font-size: 12.5px; color: var(--muted);
 }
 .gps-route-inline { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.gps-hud__actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.gps-hud__actions { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: wrap; }
+
+.gps-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; margin: 10px 0 12px;
+}
+.gps-seg {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: #fff;
+}
+.gps-seg__btn {
+  height: 29px; padding: 0 12px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background .18s, color .18s;
+}
+.gps-seg__btn:hover { color: var(--ink); }
+.gps-seg__btn.is-active { background: #0a0a0a; color: #fff; }
+
+.gps-zoom-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.gps-zoom-pill {
+  display: inline-flex; align-items: center; height: 32px; padding: 2px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: #fff;
+}
+.gps-zoom-btn {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: inline-grid; place-items: center; font-size: 15px; font-weight: 600;
+  color: var(--ink); transition: background .15s;
+}
+.gps-zoom-btn:hover { background: var(--paper-3); }
+.gps-zoom-val {
+  min-width: 44px; text-align: center; font-family: var(--mono);
+  font-size: 10.5px; font-weight: 600; color: var(--ink); padding: 0 4px;
+}
+
+.gmap-wrap {
+  position: relative; width: 100%; height: 435px;
+  border: 1px solid var(--line); border-radius: 16px;
+  overflow: hidden; background: #ebebeb;
+}
+.gmap-frame, .gmap-canvas {
+  width: 100%; height: 100%; border: 0; display: block;
+}
+.gmap-toy-pin {
+  position: absolute; transform: translate(-50%, -85%); pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .28));
+}
+.gmap-float {
+  position: absolute; left: 12px; bottom: 12px; z-index: 4;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  max-width: calc(100% - 24px); padding: 8px 11px;
+  border-radius: 12px; background: rgba(10, 10, 10, .92); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(8px); box-shadow: 0 12px 28px rgba(0, 0, 0, .24);
+}
+.gmap-float__toy { flex: none; display: inline-flex; align-items: center; }
+.gmap-float__meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.gmap-float__meta strong { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; color: #fff; }
+.gmap-float__meta span { font-size: 11px; color: rgba(255, 255, 255, .74); }
+.gmap-float__btns { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.gmap-float__btn {
+  height: 26px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .28); background: transparent;
+  color: #fff; font-size: 10.5px; font-weight: 600; transition: background .15s, color .15s;
+}
+.gmap-float__btn:hover { background: #fff; color: #0a0a0a; border-color: #fff; }
 
 .india-map-wrap {
   position: relative; display: flex; align-items: center; justify-content: center;
-  width: 100%; padding: 2px 0 4px;
+  width: 100%; padding: 6px; border: 1px solid rgba(10, 10, 10, .08);
+  border-radius: 16px; background: rgba(255, 255, 255, .58);
+  overflow: hidden; cursor: grab; touch-action: none; user-select: none;
+}
+.india-map-wrap.is-dragging { cursor: grabbing; }
+.gps-vec-hint {
+  position: absolute; right: 10px; bottom: 8px; pointer-events: none;
+  padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .9);
+  border: 1px solid var(--line); font-family: var(--mono); font-size: 9px;
+  color: var(--muted); letter-spacing: .04em; text-transform: uppercase;
 }
 .india-map {
   width: 100%; max-width: 440px; height: auto; max-height: 455px;
@@ -1328,6 +1402,10 @@ a { color: inherit; }
 @media (max-width: 760px) {
   .gps-stage { padding: 14px 12px 10px; }
   .gps-hud__title { font-size: 1.25rem; }
+  .gps-toolbar { gap: 8px; }
+  .gps-seg__btn { padding: 0 10px; font-size: 11px; }
+  .gmap-wrap { height: 340px; }
+  .gmap-float { left: 8px; right: 8px; bottom: 8px; max-width: none; gap: 8px; padding: 7px 10px; }
   .gps-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gps-stat:nth-child(odd) { border-right: 1px solid var(--line); }
   .gps-stat:nth-child(even) { border-right: 0; }

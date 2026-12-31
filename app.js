@@ -430,6 +430,12 @@
     bidFilter: 'all',
     gpsTruckId: null,
     gpsLive: true,
+    gpsMode: 'google',
+    gpsEmbedView: 'pin',
+    gpsZoom: 7,
+    gpsVecZoom: 1,
+    gpsVecX: 0,
+    gpsVecY: 0,
     _scrollTop: false,
     _focus: null
   };
@@ -588,6 +594,12 @@
     ui.bidFilter = 'all';
     ui.gpsTruckId = null;
     ui.gpsLive = true;
+    ui.gpsMode = 'google';
+    ui.gpsEmbedView = 'pin';
+    ui.gpsZoom = 7;
+    ui.gpsVecZoom = 1;
+    ui.gpsVecX = 0;
+    ui.gpsVecY = 0;
     ui.browse = { q: '', type: 'All', sort: 'recommended' };
     closeNotifLayer(false);
     document.body.style.overflow = '';
@@ -1322,11 +1334,293 @@
     return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
   }
 
+  const GMAPS_KEY_STORAGE = 'jgrl_gmaps_key';
+  const gmapsSdk = {
+    status: 'idle',
+    key: '',
+    map: null,
+    doneLine: null,
+    leftLine: null,
+    origMarker: null,
+    destMarker: null,
+    truckOverlay: null,
+    mountedTruckId: null,
+    mountedEl: null
+  };
+  let vecDrag = null;
+
+  const getGmapsKey = () => {
+    try { return (localStorage.getItem(GMAPS_KEY_STORAGE) || '').trim(); } catch { return ''; }
+  };
+  const setGmapsKey = (val) => {
+    try {
+      const clean = String(val || '').trim();
+      if (clean) localStorage.setItem(GMAPS_KEY_STORAGE, clean);
+      else localStorage.removeItem(GMAPS_KEY_STORAGE);
+    } catch { /* ignore */ }
+  };
+
+  function googleEmbedUrl(truck, geom) {
+    if (ui.gpsEmbedView === 'route') {
+      return `https://maps.google.com/maps?saddr=${encodeURIComponent(truck.fromCity)}&daddr=${encodeURIComponent(truck.toCity)}&z=${ui.gpsZoom}&output=embed`;
+    }
+    return `https://maps.google.com/maps?q=${geom.lat},${geom.lon}&z=${ui.gpsZoom}&output=embed`;
+  }
+
+  function clampedVectorViewBox(zoom = ui.gpsVecZoom, x = ui.gpsVecX, y = ui.gpsVecY) {
+    const z = Math.max(1, Math.min(5, zoom));
+    const w = 560 / z;
+    const h = 600 / z;
+    const cx = Math.max(0, Math.min(560 - w, x));
+    const cy = Math.max(0, Math.min(600 - h, y));
+    ui.gpsVecZoom = +z.toFixed(2);
+    ui.gpsVecX = +cx.toFixed(2);
+    ui.gpsVecY = +cy.toFixed(2);
+    return { x: ui.gpsVecX, y: ui.gpsVecY, w: +w.toFixed(2), h: +h.toFixed(2) };
+  }
+
+  function applyVectorZoom() {
+    const svg = $('.india-map');
+    const vb = clampedVectorViewBox();
+    if (svg) svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    const badge = $('#gpsZoomBadge');
+    if (badge && ui.gpsMode === 'vector') badge.textContent = `${ui.gpsVecZoom.toFixed(1)}×`;
+    const user = currentUser();
+    if (user && ui.route === 'gps' && ui.gpsMode === 'vector') {
+      const list = gpsTrucksFor(user);
+      const selIdx = Math.max(0, list.findIndex((t) => t.id === ui.gpsTruckId));
+      const active = list[selIdx] || list[0];
+      if (active) updateGpsDom(active, selIdx);
+    }
+  }
+
+  function fitVectorRoute(geom) {
+    const minX = Math.min(geom.a.x, geom.b.x, geom.cx) - 70;
+    const maxX = Math.max(geom.a.x, geom.b.x, geom.cx) + 70;
+    const minY = Math.min(geom.a.y, geom.b.y, geom.cy) - 75;
+    const maxY = Math.max(geom.a.y, geom.b.y, geom.cy) + 75;
+    const spanW = Math.max(120, maxX - minX);
+    const spanH = Math.max(130, maxY - minY);
+    const z = Math.max(1, Math.min(4.2, Math.min(560 / spanW, 600 / spanH)));
+    const w = 560 / z;
+    const h = 600 / z;
+    const cx = (minX + maxX) / 2 - w / 2;
+    const cy = (minY + maxY) / 2 - h / 2;
+    clampedVectorViewBox(z, cx, cy);
+    applyVectorZoom();
+  }
+
+  function googleSdkLatLngPoints(truck, progress) {
+    const a = cityCoord(truck.fromCity);
+    const b = cityCoord(truck.toCity);
+    const t = Math.max(0.05, Math.min(0.95, progress));
+    const midLat = (a.lat + b.lat) / 2 + 0.35;
+    const midLon = (a.lon + b.lon) / 2 - 0.35;
+    const lerp = (u, v, s) => u + (v - u) * s;
+    const pt = (s) => {
+      const m1Lat = lerp(a.lat, midLat, s), m1Lon = lerp(a.lon, midLon, s);
+      const m2Lat = lerp(midLat, b.lat, s), m2Lon = lerp(midLon, b.lon, s);
+      return { lat: lerp(m1Lat, m2Lat, s), lng: lerp(m1Lon, m2Lon, s) };
+    };
+    const done = [];
+    const left = [];
+    for (let i = 0; i <= 16; i++) done.push(pt((t * i) / 16));
+    for (let i = 0; i <= 16; i++) left.push(pt(t + ((1 - t) * i) / 16));
+    return { a, b, cur: pt(t), done, left };
+  }
+
+  function ensureGmapsSdkLoaded(key) {
+    if (window.google && window.google.maps) {
+      gmapsSdk.status = 'ready';
+      gmapsSdk.key = key;
+      mountGmapsSdkMap();
+      return;
+    }
+    if (gmapsSdk.status === 'loading' && gmapsSdk.key === key) return;
+    gmapsSdk.status = 'loading';
+    gmapsSdk.key = key;
+    window.__jgrlGmapsReady = () => {
+      gmapsSdk.status = 'ready';
+      if (ui.route === 'gps' && ui.gpsMode === 'google') mountGmapsSdkMap();
+    };
+    window.gm_authFailure = () => {
+      gmapsSdk.status = 'error';
+      toast('Google Maps rejected the API key. Switching to keyless embed.', 'alert');
+      setGmapsKey('');
+      renderApp();
+    };
+    const old = $('#jgrlGmapsScript');
+    if (old) old.remove();
+    const s = document.createElement('script');
+    s.id = 'jgrlGmapsScript';
+    s.async = true;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&callback=__jgrlGmapsReady`;
+    s.onerror = () => {
+      gmapsSdk.status = 'error';
+      toast('Could not load Google Maps JavaScript API.', 'alert');
+    };
+    document.head.appendChild(s);
+  }
+
+  function mountGmapsSdkMap() {
+    const canvas = $('#gpsGmapCanvas');
+    if (!canvas || !(window.google && window.google.maps)) return;
+    const user = currentUser();
+    if (!user) return;
+    const list = gpsTrucksFor(user);
+    const selIdx = Math.max(0, list.findIndex((t) => t.id === ui.gpsTruckId));
+    const active = list[selIdx] || list[0];
+    if (!active) return;
+
+    const pts = googleSdkLatLngPoints(active, progressForTruck(active, selIdx));
+    const gm = window.google.maps;
+
+    if (!gmapsSdk.map || gmapsSdk.mountedEl !== canvas) {
+      gmapsSdk.mountedEl = canvas;
+      gmapsSdk.map = new gm.Map(canvas, {
+        center: pts.cur,
+        zoom: ui.gpsZoom,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+        zoomControl: false,
+        styles: [
+          { elementType: 'geometry', stylers: [{ saturation: -100 }] },
+          { elementType: 'labels.icon', stylers: [{ saturation: -100 }] },
+          { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#bdbdbd' }] },
+          { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#1a1a1a' }] }
+        ]
+      });
+      gmapsSdk.map.addListener('zoom_changed', () => {
+        const z = gmapsSdk.map.getZoom();
+        if (typeof z === 'number' && z !== ui.gpsZoom) {
+          ui.gpsZoom = z;
+          const badge = $('#gpsZoomBadge');
+          if (badge && ui.gpsMode === 'google') badge.textContent = `Z${ui.gpsZoom}`;
+        }
+      });
+      gmapsSdk.doneLine = new gm.Polyline({
+        map: gmapsSdk.map,
+        path: pts.done,
+        strokeColor: '#0a0a0a',
+        strokeOpacity: 1,
+        strokeWeight: 4.5
+      });
+      gmapsSdk.leftLine = new gm.Polyline({
+        map: gmapsSdk.map,
+        path: pts.left,
+        strokeOpacity: 0,
+        icons: [{
+          icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.9, strokeColor: '#0a0a0a', scale: 3 },
+          offset: '0',
+          repeat: '14px'
+        }]
+      });
+      gmapsSdk.origMarker = new gm.Marker({ map: gmapsSdk.map, position: { lat: pts.a.lat, lng: pts.a.lon }, title: pts.a.label });
+      gmapsSdk.destMarker = new gm.Marker({ map: gmapsSdk.map, position: { lat: pts.b.lat, lng: pts.b.lon }, title: pts.b.label });
+
+      class ToyTruckOverlay extends gm.OverlayView {
+        constructor(pos) { super(); this.pos = new gm.LatLng(pos.lat, pos.lng); this.div = null; }
+        onAdd() {
+          const d = document.createElement('div');
+          d.className = 'gmap-toy-pin';
+          d.innerHTML = `<svg width="48" height="30" viewBox="-22 -20 48 28">${toyTruckInnerSVG(1, 0, ui.gpsLive ? '' : ' is-paused')}</svg>`;
+          this.div = d;
+          this.getPanes().floatPane.appendChild(d);
+        }
+        draw() {
+          if (!this.div) return;
+          const proj = this.getProjection();
+          if (!proj) return;
+          const px = proj.fromLatLngToDivPixel(this.pos);
+          if (px) {
+            this.div.style.left = `${px.x}px`;
+            this.div.style.top = `${px.y}px`;
+          }
+        }
+        updatePos(pos) {
+          this.pos = new gm.LatLng(pos.lat, pos.lng);
+          this.draw();
+        }
+        onRemove() {
+          if (this.div && this.div.parentNode) this.div.parentNode.removeChild(this.div);
+          this.div = null;
+        }
+      }
+      gmapsSdk.truckOverlay = new ToyTruckOverlay(pts.cur);
+      gmapsSdk.truckOverlay.setMap(gmapsSdk.map);
+      gmapsSdk.mountedTruckId = active.id;
+    } else if (gmapsSdk.mountedTruckId !== active.id) {
+      gmapsSdk.mountedTruckId = active.id;
+      const bounds = new gm.LatLngBounds();
+      bounds.extend({ lat: pts.a.lat, lng: pts.a.lon });
+      bounds.extend({ lat: pts.b.lat, lng: pts.b.lon });
+      gmapsSdk.map.fitBounds(bounds, 56);
+    }
+
+    if (gmapsSdk.doneLine) gmapsSdk.doneLine.setPath(pts.done);
+    if (gmapsSdk.leftLine) gmapsSdk.leftLine.setPath(pts.left);
+    if (gmapsSdk.origMarker) gmapsSdk.origMarker.setPosition({ lat: pts.a.lat, lng: pts.a.lon });
+    if (gmapsSdk.destMarker) gmapsSdk.destMarker.setPosition({ lat: pts.b.lat, lng: pts.b.lon });
+    if (gmapsSdk.truckOverlay) gmapsSdk.truckOverlay.updatePos(pts.cur);
+  }
+
+  function toyTruckInnerSVG(scaleFactor = 1, tilt = 0, pausedCls = '') {
+    return `<ellipse cx="0" cy="4.2" rx="17.5" ry="4" fill="rgba(10,10,10,0.22)"/>
+      <g id="gpsToyOrient" transform="scale(${scaleFactor} ${Math.abs(scaleFactor).toFixed(2)}) rotate(${Number(tilt).toFixed(1)})">
+        <g class="gps-toy-body${pausedCls}">
+          <polygon points="18,-9 28,-13 28,-2 18,-4" fill="rgba(10,10,10,0.09)"/>
+          <rect x="-17" y="-16" width="22" height="13.5" rx="3.2" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+          <line x1="-11" y1="-15.5" x2="-11" y2="-3" stroke="rgba(10,10,10,0.16)" stroke-width="1"/>
+          <line x1="-1" y1="-15.5" x2="-1" y2="-3" stroke="rgba(10,10,10,0.16)" stroke-width="1"/>
+          <text x="-6" y="-7.2" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="6.4" font-weight="800" fill="#0a0a0a" letter-spacing="-0.3">JG</text>
+          <rect x="4.5" y="-6.2" width="3" height="2.4" fill="#0a0a0a"/>
+          <path d="M 6.5,-13.5 H 14.5 C 17,-13.5 19,-11.2 19,-8.4 V -2.5 H 6.5 Z" fill="#0a0a0a"/>
+          <path d="M 8.5,-11.7 H 13.8 C 15.6,-11.7 16.8,-10.2 17,-8.2 H 8.5 Z" fill="#ffffff"/>
+          <circle cx="11.5" cy="-15" r="1.8" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.3"/>
+          <circle cx="-9.5" cy="-1.6" r="4.5" fill="#0a0a0a"/>
+          <circle cx="-9.5" cy="-1.6" r="1.9" fill="#ffffff"/>
+          <circle cx="12.5" cy="-1.6" r="4.5" fill="#0a0a0a"/>
+          <circle cx="12.5" cy="-1.6" r="1.9" fill="#ffffff"/>
+        </g>
+      </g>`;
+  }
+
+  function openGmapsKeyModal() {
+    const existing = getGmapsKey();
+    openModal(`
+      <div class="modal-card modal-card--sm" role="dialog" aria-modal="true" aria-label="Google Maps API key">
+        <div class="modal-head">
+          <div>
+            <div class="eyebrow">Live GPS configuration</div>
+            <h2>Google Maps JavaScript API</h2>
+          </div>
+          <button type="button" class="icon-btn icon-btn--plain" data-action="close-modal" aria-label="Close modal">${icon('x', 18)}</button>
+        </div>
+        <form data-form="gmaps-key" novalidate>
+          <div class="modal-body">
+            <p class="modal-copy">Keyless embed already displays real Google Maps with live coordinates &amp; directions. Add a Google Maps API key (stored only in this browser) to overlay dashed highway polylines and the animated <strong>JG</strong> toy truck directly on Google Maps.</p>
+            <div class="field" style="margin-top:12px;">
+              <label for="gmapsKeyInput">Google Maps API key <span class="optional">(AIza...)</span></label>
+              <input id="gmapsKeyInput" name="key" class="input mono" type="text" value="${esc(existing)}" placeholder="Paste key or leave blank for keyless embed">
+            </div>
+            <div class="form-error" data-form-error hidden></div>
+          </div>
+          <div class="modal-foot">
+            ${existing ? '<button type="button" class="btn btn--ghost" data-action="gps-key-clear">Use keyless embed</button>' : ''}
+            <button type="button" class="btn btn--outline" data-action="close-modal">Cancel</button>
+            <button type="submit" class="btn btn--primary">Save key</button>
+          </div>
+        </form>
+      </div>`);
+  }
+
   function updateGpsDom(truck, idx) {
     const t = progressForTruck(truck, idx);
     const g = gpsRouteGeometry(truck, t);
     const speed = speedFor(idx, Date.now() / 1100);
     const pct = Math.round(g.t * 100);
+    const toyScale = +(1.12 / Math.pow(ui.gpsVecZoom || 1, 0.45)).toFixed(2);
 
     const pDone = $('#gpsPathDone');
     const pLeft = $('#gpsPathLeft');
@@ -1335,18 +1629,27 @@
     if (pDone) pDone.setAttribute('d', g.dDone);
     if (pLeft) pLeft.setAttribute('d', g.dLeft);
     if (toy) toy.setAttribute('transform', `translate(${g.pos.x.toFixed(1)} ${g.pos.y.toFixed(1)})`);
-    if (orient) orient.setAttribute('transform', `scale(${(g.facing * 1.12).toFixed(2)} 1.12) rotate(${g.tilt.toFixed(1)})`);
+    if (orient) orient.setAttribute('transform', `scale(${(g.facing * toyScale).toFixed(2)} ${toyScale}) rotate(${g.tilt.toFixed(1)})`);
+
+    if (ui.gpsMode === 'google' && getGmapsKey() && gmapsSdk.status === 'ready') {
+      const pts = googleSdkLatLngPoints(truck, t);
+      if (gmapsSdk.doneLine) gmapsSdk.doneLine.setPath(pts.done);
+      if (gmapsSdk.leftLine) gmapsSdk.leftLine.setPath(pts.left);
+      if (gmapsSdk.truckOverlay) gmapsSdk.truckOverlay.updatePos(pts.cur);
+    }
 
     const sp = $('#gpsSpeed');
     const pr = $('#gpsProgress');
     const eta = $('#gpsEta');
     const coords = $('#gpsCoords');
     const remEl = $('#gpsRemKm');
+    const floatCoords = $('#gpsFloatCoords');
     if (sp) sp.textContent = `${ui.gpsLive ? speed : 0} km/h`;
     if (pr) pr.textContent = `${pct}%`;
     if (eta) eta.textContent = ui.gpsLive ? formatEta(g.remKm, speed) : 'Paused';
     if (coords) coords.textContent = `${g.lat}° N, ${g.lon}° E`;
     if (remEl) remEl.textContent = `${g.coveredKm} / ${g.totalKm} km`;
+    if (floatCoords) floatCoords.textContent = `${g.lat}° N, ${g.lon}° E · ${ui.gpsLive ? `${speed} km/h` : 'Paused'} · ${pct}%`;
 
     const pctPill = document.querySelector(`[data-gps-pct="${truck.id}"]`);
     const barFill = document.querySelector(`[data-gps-bar="${truck.id}"]`);
@@ -1360,7 +1663,14 @@
       gpsInterval = null;
     }
     const user = currentUser();
-    if (!user || ui.route !== 'gps' || !ui.gpsLive) return;
+    if (!user || ui.route !== 'gps') return;
+
+    if (ui.gpsMode === 'google') {
+      const key = getGmapsKey();
+      if (key) ensureGmapsSdkLoaded(key);
+    }
+
+    if (!ui.gpsLive) return;
     gpsInterval = setInterval(() => {
       const activeUser = currentUser();
       if (!activeUser || ui.route !== 'gps' || !ui.gpsLive) {
@@ -1400,6 +1710,14 @@
     const speed = speedFor(selIdx, Date.now() / 1100);
     const pct = Math.round(g.t * 100);
     const pausedCls = ui.gpsLive ? '' : ' is-paused';
+    const hasKey = Boolean(getGmapsKey());
+    const vb = clampedVectorViewBox();
+    const toyScale = +(1.12 / Math.pow(ui.gpsVecZoom || 1, 0.45)).toFixed(2);
+    const vecToyHtml = `<g id="gpsToyTruck" transform="translate(${g.pos.x.toFixed(1)} ${g.pos.y.toFixed(1)})">
+      <circle class="gps-radar-ring${pausedCls}" cx="0" cy="-2" r="15"/>
+      <circle class="gps-radar-ring gps-radar-ring--2${pausedCls}" cx="0" cy="-2" r="15"/>
+      ${toyTruckInnerSVG((g.facing * toyScale).toFixed(2), g.tilt, pausedCls)}
+    </g>`;
 
     const bgCorridorSvg = BG_CORRIDORS.map(([fromK, toK]) => {
       const p = CITY_COORDS[fromK];
@@ -1425,12 +1743,55 @@
       </g>`;
     }).join('');
 
+    const zoomBadgeText = ui.gpsMode === 'google' ? `Z${ui.gpsZoom}` : `${ui.gpsVecZoom.toFixed(1)}×`;
+
+    const mapStageBody = ui.gpsMode === 'google'
+      ? `<div class="gmap-wrap">
+          ${hasKey
+            ? `<div id="gpsGmapCanvas" class="gmap-canvas" role="region" aria-label="Live Google Maps fleet tracking canvas"></div>`
+            : `<iframe id="gpsGmapFrame" class="gmap-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${googleEmbedUrl(active, g)}" title="Google Maps live tracking for ${esc(active.title)}"></iframe>`
+          }
+          <div class="gmap-float">
+            <span class="gmap-float__toy" aria-hidden="true">
+              <svg width="34" height="20" viewBox="-20 -18 42 24">
+                <rect x="-17" y="-16" width="22" height="13.5" rx="3.2" fill="#ffffff" stroke="#ffffff" stroke-width="1.2"/>
+                <text x="-6" y="-7.2" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="6.4" font-weight="800" fill="#0a0a0a">JG</text>
+                <path d="M 6.5,-13.5 H 14.5 C 17,-13.5 19,-11.2 19,-8.4 V -2.5 H 6.5 Z" fill="#ffffff"/>
+                <path d="M 8.5,-11.7 H 13.8 C 15.6,-11.7 16.8,-10.2 17,-8.2 H 8.5 Z" fill="#0a0a0a"/>
+                <circle cx="-9.5" cy="-1.6" r="3.6" fill="#0a0a0a" stroke="#ffffff" stroke-width="1.4"/>
+                <circle cx="12.5" cy="-1.6" r="3.6" fill="#0a0a0a" stroke="#ffffff" stroke-width="1.4"/>
+              </svg>
+            </span>
+            <div class="gmap-float__meta">
+              <strong id="gpsFloatCoords">${g.lat}° N, ${g.lon}° E · ${ui.gpsLive ? `${speed} km/h` : 'Paused'} · ${pct}%</strong>
+              <span>${hasKey ? 'Google Maps JS SDK · Custom route & toy truck' : `Google Maps (${ui.gpsEmbedView === 'route' ? 'Highway route' : 'Live truck pin'})`}</span>
+            </div>
+            <div class="gmap-float__btns">
+              ${!hasKey ? `<button class="gmap-float__btn" type="button" data-action="gps-embed-view">${ui.gpsEmbedView === 'route' ? 'Live pin' : 'Route view'}</button>` : ''}
+              <button class="gmap-float__btn" type="button" data-action="gps-recenter">Center</button>
+              <button class="gmap-float__btn" type="button" data-action="gps-key-open">${hasKey ? 'API key' : 'Add key'}</button>
+            </div>
+          </div>
+        </div>`
+      : `<div class="india-map-wrap" id="indiaMapWrap">
+          <svg class="india-map" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="Zoomable map of India showing simulated live truck GPS location and route path">
+            <path class="india-land" d="${INDIA_MAP_PATH}"/>
+            ${bgCorridorSvg}
+            <path class="gps-route-bg" d="${g.dFull}"/>
+            <path id="gpsPathDone" class="gps-route-done" d="${g.dDone}"/>
+            <path id="gpsPathLeft" class="gps-route-left${pausedCls}" d="${g.dLeft}"/>
+            ${cityDotsSvg}
+            ${vecToyHtml}
+          </svg>
+          <span class="gps-vec-hint">Scroll to zoom · Drag to pan</span>
+        </div>`;
+
     return `
       <div class="page-head">
         <div>
           <div class="eyebrow">India corridor tracker</div>
           <h1>Live GPS tracking.</h1>
-          <p class="page-desc">Simulated real-time highway coordinates across India. Pick any truck on the right to inspect its route path and live truck model.</p>
+          <p class="page-desc">Track any fleet vehicle on real Google Maps or switch to the zoomable India Toy-Truck corridor view.</p>
         </div>
         ${user.role === 'customer' && !isKycApproved(user) ? `<div class="page-actions"><button class="btn btn--primary" type="button" data-action="nav" data-route="verification">${icon('idcard', 16)} Verify KYC to book</button></div>` : ''}
       </div>
@@ -1460,24 +1821,30 @@
               </div>
             </div>
 
-            <div class="india-map-wrap">
-              <svg class="india-map" viewBox="0 0 560 600" role="img" aria-label="Map of India showing simulated live truck GPS location and route path">
-                <path class="india-land" d="${INDIA_MAP_PATH}"/>
-                ${bgCorridorSvg}
-                <path class="gps-route-bg" d="${g.dFull}"/>
-                <path id="gpsPathDone" class="gps-route-done" d="${g.dDone}"/>
-                <path id="gpsPathLeft" class="gps-route-left${pausedCls}" d="${g.dLeft}"/>
-                ${cityDotsSvg}
-                ${toyTruckSVG(g)}
-              </svg>
+            <div class="gps-toolbar">
+              <div class="gps-seg" role="tablist" aria-label="Map view mode">
+                <button class="gps-seg__btn${ui.gpsMode === 'google' ? ' is-active' : ''}" type="button" data-action="gps-mode" data-mode="google" role="tab" aria-selected="${ui.gpsMode === 'google'}">Google Maps</button>
+                <button class="gps-seg__btn${ui.gpsMode === 'vector' ? ' is-active' : ''}" type="button" data-action="gps-mode" data-mode="vector" role="tab" aria-selected="${ui.gpsMode === 'vector'}">Toy-Truck Route</button>
+              </div>
+              <div class="gps-zoom-bar">
+                <div class="gps-zoom-pill">
+                  <button class="gps-zoom-btn" type="button" data-action="gps-zoom-out" aria-label="Zoom out">−</button>
+                  <span class="gps-zoom-val" id="gpsZoomBadge">${zoomBadgeText}</span>
+                  <button class="gps-zoom-btn" type="button" data-action="gps-zoom-in" aria-label="Zoom in">+</button>
+                </div>
+                <button class="btn btn--outline btn--sm" type="button" data-action="gps-fit">Fit route</button>
+                <button class="btn btn--ghost btn--sm" type="button" data-action="gps-zoom-reset">Reset</button>
+              </div>
             </div>
 
-            <div class="gps-legend">
+            ${mapStageBody}
+
+            <div class="gps-legend" style="margin-top:8px;">
               <div class="gps-legend__items">
                 <span class="gps-legend__item"><span class="gps-swatch"></span> Covered corridor</span>
                 <span class="gps-legend__item"><span class="gps-swatch gps-swatch--dash"></span> Remaining route</span>
               </div>
-              <span>UI simulation · National highway model</span>
+              <span>${ui.gpsMode === 'google' ? 'Google Maps · Zoom &amp; pan enabled' : 'Vector India · 1×–5× zoom &amp; pan'}</span>
             </div>
           </div>
 
@@ -3805,6 +4172,109 @@
         ui.gpsLive = !ui.gpsLive;
         renderApp();
         break;
+      case 'gps-mode':
+        ui.gpsMode = el.dataset.mode === 'vector' ? 'vector' : 'google';
+        renderApp();
+        break;
+      case 'gps-embed-view':
+        ui.gpsEmbedView = ui.gpsEmbedView === 'route' ? 'pin' : 'route';
+        renderApp();
+        break;
+      case 'gps-recenter': {
+        const user = currentUser();
+        const list = user ? gpsTrucksFor(user) : [];
+        const idx = Math.max(0, list.findIndex((t) => t.id === ui.gpsTruckId));
+        const active = list[idx] || list[0];
+        if (!active) break;
+        if (ui.gpsMode === 'vector') {
+          ui.gpsVecZoom = Math.max(2, ui.gpsVecZoom);
+          const geom = gpsRouteGeometry(active, progressForTruck(active, idx));
+          const vb = clampedVectorViewBox(ui.gpsVecZoom, geom.pos.x - 280 / ui.gpsVecZoom, geom.pos.y - 300 / ui.gpsVecZoom);
+          applyVectorZoom();
+          break;
+        }
+        if (getGmapsKey() && gmapsSdk.status === 'ready' && gmapsSdk.map) {
+          const pts = googleSdkLatLngPoints(active, progressForTruck(active, idx));
+          gmapsSdk.map.panTo(pts.cur);
+          gmapsSdk.map.setZoom(ui.gpsZoom);
+        } else {
+          ui.gpsEmbedView = 'pin';
+          renderApp();
+        }
+        break;
+      }
+      case 'gps-zoom-in':
+      case 'gps-zoom-out': {
+        const delta = action === 'gps-zoom-in' ? 1 : -1;
+        if (ui.gpsMode === 'google') {
+          ui.gpsZoom = Math.max(4, Math.min(16, ui.gpsZoom + delta));
+          const badge = $('#gpsZoomBadge');
+          if (badge) badge.textContent = `Z${ui.gpsZoom}`;
+          if (getGmapsKey() && gmapsSdk.status === 'ready' && gmapsSdk.map) {
+            gmapsSdk.map.setZoom(ui.gpsZoom);
+          } else {
+            const frame = $('#gpsGmapFrame');
+            const user = currentUser();
+            const list = user ? gpsTrucksFor(user) : [];
+            const idx = Math.max(0, list.findIndex((t) => t.id === ui.gpsTruckId));
+            const active = list[idx] || list[0];
+            if (frame && active) frame.src = googleEmbedUrl(active, gpsRouteGeometry(active, progressForTruck(active, idx)));
+          }
+        } else {
+          const oldVb = clampedVectorViewBox();
+          const factor = delta > 0 ? 1.32 : 1 / 1.32;
+          const nextZ = Math.max(1, Math.min(5, +(oldVb.w ? (560 / oldVb.w) * factor : 1).toFixed(2)));
+          const newW = 560 / nextZ;
+          const newH = 600 / nextZ;
+          const cx = oldVb.x + oldVb.w / 2;
+          const cy = oldVb.y + oldVb.h / 2;
+          clampedVectorViewBox(nextZ, cx - newW / 2, cy - newH / 2);
+          applyVectorZoom();
+        }
+        break;
+      }
+      case 'gps-fit': {
+        const user = currentUser();
+        const list = user ? gpsTrucksFor(user) : [];
+        const idx = Math.max(0, list.findIndex((t) => t.id === ui.gpsTruckId));
+        const active = list[idx] || list[0];
+        if (!active) break;
+        if (ui.gpsMode === 'google') {
+          if (getGmapsKey() && gmapsSdk.status === 'ready' && gmapsSdk.map && window.google?.maps) {
+            const pts = googleSdkLatLngPoints(active, progressForTruck(active, idx));
+            const bounds = new window.google.maps.LatLngBounds();
+            bounds.extend({ lat: pts.a.lat, lng: pts.a.lon });
+            bounds.extend({ lat: pts.b.lat, lng: pts.b.lon });
+            gmapsSdk.map.fitBounds(bounds, 56);
+          } else {
+            ui.gpsEmbedView = 'route';
+            ui.gpsZoom = 6;
+            renderApp();
+          }
+        } else {
+          fitVectorRoute(gpsRouteGeometry(active, progressForTruck(active, idx)));
+        }
+        break;
+      }
+      case 'gps-zoom-reset':
+        ui.gpsZoom = 7;
+        ui.gpsEmbedView = 'pin';
+        ui.gpsVecZoom = 1;
+        ui.gpsVecX = 0;
+        ui.gpsVecY = 0;
+        renderApp();
+        break;
+      case 'gps-key-open':
+        openGmapsKeyModal();
+        break;
+      case 'gps-key-clear':
+        setGmapsKey('');
+        gmapsSdk.map = null;
+        gmapsSdk.status = 'idle';
+        closeModal();
+        toast('Switched to keyless Google Maps embed.');
+        renderApp();
+        break;
       case 'toggle-sidebar': toggleSidebar(); break;
       case 'close-sidebar': closeSidebar(); break;
       case 'open-notifs':
@@ -3978,6 +4448,15 @@
     else if (kind === 'bid') submitBid(form);
     else if (kind === 'decline-bid') submitDecline(form);
     else if (kind === 'reject-kyc') submitRejectKyc(form);
+    else if (kind === 'gmaps-key') {
+      const key = fieldValue(form, 'key');
+      setGmapsKey(key);
+      gmapsSdk.map = null;
+      gmapsSdk.status = 'idle';
+      closeModal();
+      toast(key ? 'Google Maps API key saved.' : 'Using keyless Google Maps embed.');
+      renderApp();
+    }
   }
 
   function handleInput(event) {
@@ -4081,6 +4560,62 @@
     }
   }
 
+  function handleVectorWheel(event) {
+    if (!(event.target instanceof Element)) return;
+    const wrap = event.target.closest('#indiaMapWrap');
+    if (!wrap) return;
+    const svg = wrap.querySelector('.india-map');
+    if (!svg) return;
+    event.preventDefault();
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const rx = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const ry = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    const oldVb = clampedVectorViewBox();
+    const factor = event.deltaY < 0 ? 1.18 : 1 / 1.18;
+    const nextZ = Math.max(1, Math.min(5, +(ui.gpsVecZoom * factor).toFixed(2)));
+    const newW = 560 / nextZ;
+    const newH = 600 / nextZ;
+    const focusX = oldVb.x + rx * oldVb.w;
+    const focusY = oldVb.y + ry * oldVb.h;
+    clampedVectorViewBox(nextZ, focusX - rx * newW, focusY - ry * newH);
+    applyVectorZoom();
+  }
+
+  function handleVectorPointerDown(event) {
+    if (event.button !== 0 || !(event.target instanceof Element)) return;
+    const wrap = event.target.closest('#indiaMapWrap');
+    if (!wrap) return;
+    const svg = wrap.querySelector('.india-map');
+    if (!svg) return;
+    const vb = clampedVectorViewBox();
+    vecDrag = {
+      wrap,
+      rect: svg.getBoundingClientRect(),
+      startX: event.clientX,
+      startY: event.clientY,
+      origX: vb.x,
+      origY: vb.y,
+      w: vb.w,
+      h: vb.h
+    };
+    wrap.classList.add('is-dragging');
+  }
+
+  function handleVectorPointerMove(event) {
+    if (!vecDrag || !vecDrag.rect.width || !vecDrag.rect.height) return;
+    const dx = ((event.clientX - vecDrag.startX) / vecDrag.rect.width) * vecDrag.w;
+    const dy = ((event.clientY - vecDrag.startY) / vecDrag.rect.height) * vecDrag.h;
+    clampedVectorViewBox(ui.gpsVecZoom, vecDrag.origX - dx, vecDrag.origY - dy);
+    applyVectorZoom();
+  }
+
+  function handleVectorPointerUp() {
+    if (!vecDrag) return;
+    vecDrag.wrap.classList.remove('is-dragging');
+    vecDrag = null;
+  }
+
   function init() {
     renderApp();
     document.addEventListener('click', handleClick);
@@ -4091,6 +4626,11 @@
     document.addEventListener('dragover', handleDragOver);
     document.addEventListener('dragleave', handleDragLeave);
     document.addEventListener('drop', handleDrop);
+    document.addEventListener('wheel', handleVectorWheel, { passive: false });
+    document.addEventListener('pointerdown', handleVectorPointerDown);
+    document.addEventListener('pointermove', handleVectorPointerMove);
+    document.addEventListener('pointerup', handleVectorPointerUp);
+    document.addEventListener('pointercancel', handleVectorPointerUp);
     window.addEventListener('storage', handleStorage);
   }
 
