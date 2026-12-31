@@ -36,13 +36,13 @@
 *, *::before, *::after { box-sizing: border-box; }
 html {
   color-scheme: light; -webkit-text-size-adjust: 100%; scrollbar-color: #bdbdbd transparent;
-  font-family: "Inter", sans-serif; font-optical-sizing: auto; font-weight: 200; font-style: normal;
+  font-family: "Inter", sans-serif; font-optical-sizing: auto; font-weight: 300; font-style: normal;
 }
 body {
   margin: 0;
   font-family: "Inter", sans-serif;
   font-optical-sizing: auto;
-  font-weight: 200;
+  font-weight: 300;
   font-style: normal;
   font-size: 15px;
   line-height: 1.5;
@@ -53,7 +53,7 @@ body {
   overflow-x: hidden;
 }
 html.modal-open, html.modal-open body { overflow: hidden; }
-h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; font-weight: 200; }
+h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; font-weight: 300; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
@@ -68,7 +68,7 @@ a { color: inherit; }
   font-family: "Inter", sans-serif;
   font-optical-sizing: auto;
   font-style: italic;
-  font-weight: 200;
+  font-weight: 300;
   letter-spacing: -.035em;
 }
 .mono { font-family: "Inter", sans-serif; font-variant-numeric: tabular-nums; }
@@ -1558,7 +1558,7 @@ a { color: inherit; }
 html, body, body *, body *::before, body *::after {
   font-family: "Inter", sans-serif !important;
   font-optical-sizing: auto;
-  font-weight: 200;
+  font-weight: 300;
   font-style: normal;
 }
 .serif-em, h1 em, h2 em, h3 em, .brand__sub em {

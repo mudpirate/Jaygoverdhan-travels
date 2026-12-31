@@ -170,17 +170,17 @@
       <rect x="16" y="16" width="728" height="78" rx="18" fill="#0a0a0a"/>
       <rect x="16" y="74" width="728" height="20" fill="#0a0a0a"/>
       <text x="46" y="52" font-family="Inter, sans-serif" font-size="16" font-weight="600" letter-spacing="4" fill="#ffffff">DEMO AADHAAR</text>
-      <text x="46" y="75" font-family="Inter, sans-serif" font-size="11" font-weight="200" letter-spacing="2" fill="#a8a8a8">SAMPLE DOCUMENT · NOT A GOVERNMENT ID</text>
+      <text x="46" y="75" font-family="Inter, sans-serif" font-size="11" font-weight="300" letter-spacing="2" fill="#a8a8a8">SAMPLE DOCUMENT · NOT A GOVERNMENT ID</text>
       <rect x="46" y="126" width="154" height="184" rx="10" fill="#e9e9e9" stroke="#bcbcbc" stroke-width="1.5"/>
-      <text x="123" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="54" font-weight="200" font-style="italic" fill="#555555">${esc(ini)}</text>
-      <text x="238" y="158" font-family="Inter, sans-serif" font-size="12" font-weight="200" letter-spacing="2" fill="#777777">NAME</text>
+      <text x="123" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="54" font-weight="300" font-style="italic" fill="#555555">${esc(ini)}</text>
+      <text x="238" y="158" font-family="Inter, sans-serif" font-size="12" font-weight="300" letter-spacing="2" fill="#777777">NAME</text>
       <text x="238" y="186" font-family="Inter, sans-serif" font-size="26" font-weight="500" fill="#0a0a0a">${esc(safe(name))}</text>
-      <text x="238" y="236" font-family="Inter, sans-serif" font-size="12" font-weight="200" letter-spacing="2" fill="#777777">AADHAAR NUMBER</text>
+      <text x="238" y="236" font-family="Inter, sans-serif" font-size="12" font-weight="300" letter-spacing="2" fill="#777777">AADHAAR NUMBER</text>
       <text x="238" y="266" font-family="Inter, sans-serif" font-size="28" font-weight="500" letter-spacing="2" fill="#0a0a0a">${esc(fmtAadhaar(number))}</text>
-      <text x="46" y="352" font-family="Inter, sans-serif" font-size="12" font-weight="200" letter-spacing="2" fill="#777777">ADDRESS</text>
-      <text x="46" y="378" font-family="Inter, sans-serif" font-size="17" font-weight="200" fill="#1b1b1b">${esc(line1)}</text>
-      <text x="46" y="401" font-family="Inter, sans-serif" font-size="17" font-weight="200" fill="#1b1b1b">${esc(line2)}</text>
-      <text x="714" y="410" text-anchor="end" font-family="Inter, sans-serif" font-size="13" font-weight="200" fill="#8a8a8a" transform="rotate(-6 714 410)">DEMO · NOT VALID</text>
+      <text x="46" y="352" font-family="Inter, sans-serif" font-size="12" font-weight="300" letter-spacing="2" fill="#777777">ADDRESS</text>
+      <text x="46" y="378" font-family="Inter, sans-serif" font-size="17" font-weight="300" fill="#1b1b1b">${esc(line1)}</text>
+      <text x="46" y="401" font-family="Inter, sans-serif" font-size="17" font-weight="300" fill="#1b1b1b">${esc(line2)}</text>
+      <text x="714" y="410" text-anchor="end" font-family="Inter, sans-serif" font-size="13" font-weight="300" fill="#8a8a8a" transform="rotate(-6 714 410)">DEMO · NOT VALID</text>
     </svg>`;
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   }
