@@ -567,7 +567,7 @@
   /* ---------- Brand, auth & session ---------- */
   function brandHTML(tag = 'div', attrs = '', extraClass = '') {
     return `<${tag} class="brand${extraClass ? ` ${extraClass}` : ''}" ${attrs} aria-label="Jay Govardhan Road Lines, by Amit">
-      <span class="brand__mark" aria-hidden="true">JG</span>
+      <span class="brand__mark" aria-hidden="true">${icon('truck', 17)}<em>JG</em></span>
       <span class="brand__text"><span class="brand__name">Jay Govardhan</span><span class="brand__sub">Road Lines <em>by Amit</em></span></span>
     </${tag}>`;
   }
