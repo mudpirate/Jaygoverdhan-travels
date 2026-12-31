@@ -31,7 +31,7 @@ Open `http://localhost:4173`.
 
 ## Deploy on Vercel
 
-This repository is a pure static site (`index.html`, `styles.css`, `app.js`, `assets/`) with `vercel.json` configured for clean URLs and immutable asset caching. Connect the GitHub repository in Vercel and deploy with no build step required.
+This repository is a pure static site (`index.html`, `styles.css`, `client.js`, `assets/`) with `vercel.json` configured for clean URLs and immutable asset caching. Connect the GitHub repository in Vercel and deploy with no build step required.
 
 ## Photo Credits
 
