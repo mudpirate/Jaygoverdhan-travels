@@ -648,6 +648,9 @@
     return `
       <div class="auth">
         <section class="auth-hero" aria-label="About Jay Govardhan Road Lines">
+          <div class="hero-media" aria-hidden="true">
+            <img src="assets/hero.jpg" alt="A long-haul truck making its way along a mountain highway" fetchpriority="high">
+          </div>
           <div class="auth-hero__inner">
             ${brandHTML()}
             <div class="auth-copy">
@@ -660,15 +663,14 @@
                 <span class="auth-point"><i>03</i> One-tap allocation</span>
               </div>
             </div>
-            <div class="hero-media">
-              <img src="assets/hero.jpg" alt="A long-haul truck making its way along a mountain highway" fetchpriority="high">
+            <div class="hero-bottom">
+              <div class="hero-caption">The road is our office.<br>Every day, everywhere.</div>
               <div class="hero-board" aria-hidden="true">
                 <div class="hero-board__top"><span><i class="live-dot"></i> Live load board</span><span>#0482</span></div>
                 <div class="hero-board__route">Ludhiana ${icon('arrowRight', 15)} Jaipur</div>
                 <div class="hero-board__meta">Flatbed Trailer · 35 T · Base ₹38,000</div>
                 <div class="hero-board__bid"><span>Top bid</span><strong>₹36,500</strong><em>2 bids</em></div>
               </div>
-              <div class="hero-caption">The road is our office.<br>Every day, everywhere.</div>
             </div>
           </div>
         </section>
