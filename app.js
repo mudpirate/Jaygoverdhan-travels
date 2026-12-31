@@ -134,7 +134,8 @@
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     sparkle: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/>',
     wallet: '<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7H5"/><path d="M16 14h.01"/>',
-    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>'
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>',
+    gps: '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>'
   };
   function icon(name, size = 18, cls = '') {
     const body = ICONS[name];
@@ -427,6 +428,8 @@
     kycFilter: 'pending',
     custFilter: 'all',
     bidFilter: 'all',
+    gpsTruckId: null,
+    gpsLive: true,
     _scrollTop: false,
     _focus: null
   };
@@ -583,6 +586,8 @@
     ui.kycFilter = 'pending';
     ui.custFilter = 'all';
     ui.bidFilter = 'all';
+    ui.gpsTruckId = null;
+    ui.gpsLive = true;
     ui.browse = { q: '', type: 'All', sort: 'recommended' };
     closeNotifLayer(false);
     document.body.style.overflow = '';
@@ -909,12 +914,14 @@
       { route: 'overview', label: 'Overview', icon: 'grid' },
       { route: 'fleet', label: 'My fleet', icon: 'truck' },
       { route: 'add-truck', label: 'List a truck', icon: 'plus' },
-      { route: 'requests', label: 'Bids & requests', icon: 'gavel', badge: 'pendingBids' }
+      { route: 'requests', label: 'Bids & requests', icon: 'gavel', badge: 'pendingBids' },
+      { route: 'gps', label: 'Live GPS', icon: 'gps' }
     ],
     customer: [
       { route: 'overview', label: 'Overview', icon: 'grid' },
       { route: 'browse', label: 'Browse trucks', icon: 'search' },
       { route: 'my-bids', label: 'My bids', icon: 'gavel', badge: 'activeBids' },
+      { route: 'gps', label: 'Live GPS', icon: 'gps' },
       { route: 'verification', label: 'Verification', icon: 'idcard' }
     ],
     admin: [
@@ -922,12 +929,13 @@
       { route: 'verification', label: 'KYC approvals', icon: 'idcard', badge: 'pendingKyc' },
       { route: 'customers', label: 'Customers', icon: 'users' },
       { route: 'transporters', label: 'Transporters', icon: 'building' },
-      { route: 'bids', label: 'All bids', icon: 'gavel' }
+      { route: 'bids', label: 'All bids', icon: 'gavel' },
+      { route: 'gps', label: 'Live GPS', icon: 'gps' }
     ]
   };
   const PAGE_TITLES = {
     overview: 'Overview', fleet: 'My fleet', 'add-truck': 'List a truck', requests: 'Bids & requests',
-    browse: 'Browse trucks', 'my-bids': 'My bids & bookings', verification: 'Verification',
+    browse: 'Browse trucks', 'my-bids': 'My bids & bookings', gps: 'Live GPS', verification: 'Verification',
     customers: 'Customers', transporters: 'Transporters', bids: 'All bids'
   };
 
@@ -1158,6 +1166,7 @@
         </div>
       </div>`;
     }
+    syncGpsLoop();
     window.scrollTo(0, y);
     if (focusSel) {
       setTimeout(() => {
@@ -1167,11 +1176,371 @@
     }
   }
 
+  /* ---------- Live India GPS map & toy truck simulation ---------- */
+  const INDIA_MAP_PATH = 'M 146.4,33.2 L 169.3,36.9 L 198.9,60.9 L 218.5,81.2 L 220.2,107.0 L 212.0,123.6 L 218.5,138.4 L 238.2,158.7 L 236.6,180.8 L 254.6,186.4 L 284.1,203.0 L 316.9,212.2 L 349.7,225.1 L 369.3,219.6 L 375.9,201.1 L 382.5,214.1 L 407.0,221.4 L 433.3,219.6 L 451.3,203.0 L 477.5,182.7 L 510.3,195.6 L 516.9,214.1 L 485.7,234.3 L 475.9,263.9 L 454.6,278.6 L 449.7,308.2 L 436.6,286.0 L 433.3,269.4 L 418.5,280.5 L 436.6,258.3 L 398.9,251.0 L 395.6,234.3 L 379.2,245.4 L 379.2,269.4 L 382.5,298.9 L 369.3,315.5 L 351.3,317.4 L 349.7,334.0 L 321.8,354.3 L 302.1,376.4 L 289.0,389.3 L 269.3,411.5 L 241.5,424.4 L 236.6,453.9 L 239.8,474.2 L 231.6,500.1 L 233.3,525.9 L 223.4,544.3 L 205.4,555.4 L 193.9,566.5 L 184.1,559.1 L 172.6,533.3 L 166.1,507.4 L 149.7,477.9 L 138.2,442.9 L 128.4,420.7 L 120.2,387.5 L 116.9,363.5 L 116.9,339.5 L 112.0,315.5 L 98.9,326.6 L 85.7,334.0 L 64.4,317.4 L 54.6,302.6 L 74.3,293.4 L 56.2,295.2 L 46.4,278.6 L 54.6,265.7 L 89.0,262.0 L 77.5,239.9 L 64.4,219.6 L 77.5,201.1 L 108.7,180.8 L 134.9,158.7 L 144.8,132.9 L 154.6,116.3 L 139.8,97.8 L 133.3,81.2 L 139.8,66.4 L 128.4,48.0 Z';
+
+  const CITY_COORDS = {
+    ludhiana:   { label: 'Ludhiana',   x: 167.0, y: 145.8, lat: 30.90, lon: 75.86, labelPos: 'left' },
+    chandigarh: { label: 'Chandigarh', x: 182.1, y: 148.9, lat: 30.73, lon: 76.78, labelPos: 'right' },
+    delhi:      { label: 'Delhi',      x: 189.2, y: 188.0, lat: 28.61, lon: 77.21, labelPos: 'right' },
+    gurugram:   { label: 'Gurugram',   x: 186.2, y: 190.8, lat: 28.46, lon: 77.03, labelPos: 'left' },
+    jaipur:     { label: 'Jaipur',     x: 165.9, y: 219.4, lat: 26.91, lon: 75.79, labelPos: 'left' },
+    lucknow:    { label: 'Lucknow',    x: 250.3, y: 220.5, lat: 26.85, lon: 80.95, labelPos: 'top' },
+    ahmedabad:  { label: 'Ahmedabad',  x: 113.1, y: 291.2, lat: 23.02, lon: 72.57, labelPos: 'left' },
+    indore:     { label: 'Indore',     x: 167.0, y: 296.7, lat: 22.72, lon: 75.86, labelPos: 'top' },
+    surat:      { label: 'Surat',      x: 117.4, y: 325.3, lat: 21.17, lon: 72.83, labelPos: 'left' },
+    nagpur:     { label: 'Nagpur',     x: 220.0, y: 325.7, lat: 21.15, lon: 79.09, labelPos: 'right' },
+    kolkata:    { label: 'Kolkata',    x: 372.0, y: 299.5, lat: 22.57, lon: 88.36, labelPos: 'top' },
+    mumbai:     { label: 'Mumbai',     x: 118.2, y: 363.9, lat: 19.08, lon: 72.88, labelPos: 'left' },
+    pune:       { label: 'Pune',       x: 134.3, y: 374.2, lat: 18.52, lon: 73.86, labelPos: 'right' },
+    hyderabad:  { label: 'Hyderabad',  x: 210.2, y: 395.1, lat: 17.39, lon: 78.49, labelPos: 'right' },
+    chennai:    { label: 'Chennai',    x: 239.3, y: 474.6, lat: 13.08, lon: 80.27, labelPos: 'right' },
+    bengaluru:  { label: 'Bengaluru',  x: 195.4, y: 476.6, lat: 12.97, lon: 77.59, labelPos: 'left' }
+  };
+
+  const BG_CORRIDORS = [
+    ['ludhiana', 'delhi'], ['delhi', 'jaipur'], ['jaipur', 'ahmedabad'],
+    ['ahmedabad', 'mumbai'], ['mumbai', 'pune'], ['pune', 'bengaluru'],
+    ['bengaluru', 'chennai'], ['delhi', 'lucknow'], ['lucknow', 'kolkata'],
+    ['nagpur', 'hyderabad'], ['hyderabad', 'bengaluru'], ['indore', 'nagpur']
+  ];
+
+  const GPS_BASE_PROGRESS = { t_1: 0.62, t_2: 0.38, t_3: 0.71, t_4: 0.44, t_5: 0.55, t_6: 0.76 };
+  const gpsProgress = {};
+  let gpsInterval = null;
+
+  function cityCoord(cityStr) {
+    const raw = String(cityStr || '').split(',')[0].trim();
+    const key = raw.toLowerCase();
+    if (CITY_COORDS[key]) return CITY_COORDS[key];
+    for (const [k, v] of Object.entries(CITY_COORDS)) {
+      if (key && (key.includes(k) || k.includes(key))) return v;
+    }
+    const keys = Object.keys(CITY_COORDS);
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+    const base = CITY_COORDS[keys[h % keys.length]];
+    return { ...base, label: raw || base.label };
+  }
+
+  function routeDistanceKm(a, b) {
+    const toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(b.lat - a.lat);
+    const dLon = toRad(b.lon - a.lon);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return Math.max(145, Math.round(6371 * 2 * Math.asin(Math.sqrt(h)) * 1.18));
+  }
+
+  function gpsRouteGeometry(truck, progress) {
+    const a = cityCoord(truck.fromCity);
+    let b = cityCoord(truck.toCity);
+    if (a.x === b.x && a.y === b.y) {
+      b = { ...b, x: b.x + 28, y: b.y - 18, lat: b.lat + 0.8, lon: b.lon + 1.2 };
+    }
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const bend = Math.min(48, Math.max(20, dist * 0.22));
+    const cx = (a.x + b.x) / 2 - (dy / dist) * bend;
+    const cy = (a.y + b.y) / 2 + (dx / dist) * bend;
+
+    const t = Math.max(0.05, Math.min(0.95, progress));
+    const lerp = (p, q, u) => ({ x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u });
+    const m1 = lerp(a, { x: cx, y: cy }, t);
+    const m2 = lerp({ x: cx, y: cy }, b, t);
+    const pos = lerp(m1, m2, t);
+    const tanX = m2.x - m1.x;
+    const tanY = m2.y - m1.y;
+    const facing = tanX < -1.5 ? -1 : 1;
+    const rawTilt = Math.atan2(tanY, Math.max(8, Math.abs(tanX))) * (180 / Math.PI);
+    const tilt = Math.max(-10, Math.min(10, rawTilt));
+
+    const totalKm = routeDistanceKm(a, b);
+    const coveredKm = Math.round(totalKm * t);
+    const remKm = Math.max(0, totalKm - coveredKm);
+    const lat = (a.lat + (b.lat - a.lat) * t).toFixed(2);
+    const lon = (a.lon + (b.lon - a.lon) * t).toFixed(2);
+
+    return {
+      a, b, cx, cy, pos, t, facing, tilt, totalKm, coveredKm, remKm, lat, lon,
+      dFull: `M ${a.x.toFixed(1)},${a.y.toFixed(1)} Q ${cx.toFixed(1)},${cy.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`,
+      dDone: `M ${a.x.toFixed(1)},${a.y.toFixed(1)} Q ${m1.x.toFixed(1)},${m1.y.toFixed(1)} ${pos.x.toFixed(1)},${pos.y.toFixed(1)}`,
+      dLeft: `M ${pos.x.toFixed(1)},${pos.y.toFixed(1)} Q ${m2.x.toFixed(1)},${m2.y.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`
+    };
+  }
+
+  function progressForTruck(truck, idx) {
+    if (gpsProgress[truck.id] == null) {
+      gpsProgress[truck.id] = GPS_BASE_PROGRESS[truck.id] ?? (0.28 + ((idx * 19) % 45) / 100);
+    }
+    return gpsProgress[truck.id];
+  }
+
+  function shortCity(cityStr) {
+    return String(cityStr || '').split(',')[0].trim() || 'India';
+  }
+
+  function gpsTrucksFor(user) {
+    const mine = user.role === 'transporter' ? trucksOf(user.id) : [];
+    return mine.length ? [...mine] : listedTrucks();
+  }
+
+  function toyTruckSVG(geom) {
+    const pausedCls = ui.gpsLive ? '' : ' is-paused';
+    return `<g id="gpsToyTruck" transform="translate(${geom.pos.x.toFixed(1)} ${geom.pos.y.toFixed(1)})">
+      <circle class="gps-radar-ring${pausedCls}" cx="0" cy="-2" r="15"/>
+      <circle class="gps-radar-ring gps-radar-ring--2${pausedCls}" cx="0" cy="-2" r="15"/>
+      <ellipse cx="0" cy="4.2" rx="17.5" ry="4" fill="rgba(10,10,10,0.22)"/>
+      <g id="gpsToyOrient" transform="scale(${(geom.facing * 1.12).toFixed(2)} 1.12) rotate(${geom.tilt.toFixed(1)})">
+        <g class="gps-toy-body${pausedCls}">
+          <polygon points="18,-9 28,-13 28,-2 18,-4" fill="rgba(10,10,10,0.09)"/>
+          <rect x="-17" y="-16" width="22" height="13.5" rx="3.2" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
+          <line x1="-11" y1="-15.5" x2="-11" y2="-3" stroke="rgba(10,10,10,0.16)" stroke-width="1"/>
+          <line x1="-1" y1="-15.5" x2="-1" y2="-3" stroke="rgba(10,10,10,0.16)" stroke-width="1"/>
+          <text x="-6" y="-7.2" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="6.4" font-weight="800" fill="#0a0a0a" letter-spacing="-0.3">JG</text>
+          <rect x="4.5" y="-6.2" width="3" height="2.4" fill="#0a0a0a"/>
+          <path d="M 6.5,-13.5 H 14.5 C 17,-13.5 19,-11.2 19,-8.4 V -2.5 H 6.5 Z" fill="#0a0a0a"/>
+          <path d="M 8.5,-11.7 H 13.8 C 15.6,-11.7 16.8,-10.2 17,-8.2 H 8.5 Z" fill="#ffffff"/>
+          <circle cx="11.5" cy="-15" r="1.8" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.3"/>
+          <circle cx="-9.5" cy="-1.6" r="4.5" fill="#0a0a0a"/>
+          <circle cx="-9.5" cy="-1.6" r="1.9" fill="#ffffff"/>
+          <circle cx="12.5" cy="-1.6" r="4.5" fill="#0a0a0a"/>
+          <circle cx="12.5" cy="-1.6" r="1.9" fill="#ffffff"/>
+        </g>
+      </g>
+    </g>`;
+  }
+
+  function speedFor(idx, tickOffset = 0) {
+    return Math.round(58 + Math.sin(tickOffset * 0.7 + idx * 1.9) * 8);
+  }
+
+  function formatEta(remKm, speed) {
+    const mins = Math.max(18, Math.round((remKm / Math.max(35, speed)) * 60));
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
+  }
+
+  function updateGpsDom(truck, idx) {
+    const t = progressForTruck(truck, idx);
+    const g = gpsRouteGeometry(truck, t);
+    const speed = speedFor(idx, Date.now() / 1100);
+    const pct = Math.round(g.t * 100);
+
+    const pDone = $('#gpsPathDone');
+    const pLeft = $('#gpsPathLeft');
+    const toy = $('#gpsToyTruck');
+    const orient = $('#gpsToyOrient');
+    if (pDone) pDone.setAttribute('d', g.dDone);
+    if (pLeft) pLeft.setAttribute('d', g.dLeft);
+    if (toy) toy.setAttribute('transform', `translate(${g.pos.x.toFixed(1)} ${g.pos.y.toFixed(1)})`);
+    if (orient) orient.setAttribute('transform', `scale(${(g.facing * 1.12).toFixed(2)} 1.12) rotate(${g.tilt.toFixed(1)})`);
+
+    const sp = $('#gpsSpeed');
+    const pr = $('#gpsProgress');
+    const eta = $('#gpsEta');
+    const coords = $('#gpsCoords');
+    const remEl = $('#gpsRemKm');
+    if (sp) sp.textContent = `${ui.gpsLive ? speed : 0} km/h`;
+    if (pr) pr.textContent = `${pct}%`;
+    if (eta) eta.textContent = ui.gpsLive ? formatEta(g.remKm, speed) : 'Paused';
+    if (coords) coords.textContent = `${g.lat}° N, ${g.lon}° E`;
+    if (remEl) remEl.textContent = `${g.coveredKm} / ${g.totalKm} km`;
+
+    const pctPill = document.querySelector(`[data-gps-pct="${truck.id}"]`);
+    const barFill = document.querySelector(`[data-gps-bar="${truck.id}"]`);
+    if (pctPill) pctPill.textContent = `${pct}%`;
+    if (barFill) barFill.style.width = `${pct}%`;
+  }
+
+  function syncGpsLoop() {
+    if (gpsInterval) {
+      clearInterval(gpsInterval);
+      gpsInterval = null;
+    }
+    const user = currentUser();
+    if (!user || ui.route !== 'gps' || !ui.gpsLive) return;
+    gpsInterval = setInterval(() => {
+      const activeUser = currentUser();
+      if (!activeUser || ui.route !== 'gps' || !ui.gpsLive) {
+        clearInterval(gpsInterval);
+        gpsInterval = null;
+        return;
+      }
+      const list = gpsTrucksFor(activeUser);
+      if (!list.length) return;
+      list.forEach((tr, i) => {
+        const cur = progressForTruck(tr, i);
+        const next = cur >= 0.93 ? 0.08 : +(cur + 0.009).toFixed(4);
+        gpsProgress[tr.id] = next;
+      });
+      const selIdx = Math.max(0, list.findIndex((t) => t.id === ui.gpsTruckId));
+      const active = list[selIdx] || list[0];
+      if (active) updateGpsDom(active, selIdx);
+    }, 1100);
+  }
+
+  function gpsPage(user) {
+    const trucks = gpsTrucksFor(user);
+    if (!trucks.length) {
+      return `
+        <div class="page-head"><div>
+          <div class="eyebrow">Fleet telemetry</div>
+          <h1>Live GPS across India.</h1>
+          <p class="page-desc">Add or browse a listed truck to inspect its real-time corridor position on the map.</p>
+        </div></div>
+        <div class="empty-state"><h3>No trucks on active corridors</h3><p>Listed trucks appear on the India map with live corridor telemetry.</p></div>`;
+    }
+    const selIdx = Math.max(0, trucks.findIndex((t) => t.id === ui.gpsTruckId));
+    const active = trucks[selIdx] || trucks[0];
+    ui.gpsTruckId = active.id;
+
+    const g = gpsRouteGeometry(active, progressForTruck(active, selIdx));
+    const speed = speedFor(selIdx, Date.now() / 1100);
+    const pct = Math.round(g.t * 100);
+    const pausedCls = ui.gpsLive ? '' : ' is-paused';
+
+    const bgCorridorSvg = BG_CORRIDORS.map(([fromK, toK]) => {
+      const p = CITY_COORDS[fromK];
+      const q = CITY_COORDS[toK];
+      if (!p || !q) return '';
+      return `<line class="gps-corridor" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;
+    }).join('');
+
+    const majorCityKeys = ['ludhiana', 'delhi', 'jaipur', 'ahmedabad', 'mumbai', 'pune', 'nagpur', 'kolkata', 'hyderabad', 'bengaluru', 'chennai', 'chandigarh', 'indore', 'surat'];
+    const cityDotsSvg = majorCityKeys.map((k) => {
+      const c = CITY_COORDS[k];
+      if (!c) return '';
+      const isOrigin = c.label === g.a.label;
+      const isDest = c.label === g.b.label;
+      const activeNode = isOrigin || isDest;
+      const dx = c.labelPos === 'left' ? -8 : c.labelPos === 'right' ? 8 : 0;
+      const dy = c.labelPos === 'top' ? -9 : 3;
+      const anchor = c.labelPos === 'left' ? 'end' : c.labelPos === 'right' ? 'start' : 'middle';
+      return `<g class="${activeNode ? 'india-city--active' : ''}">
+        ${activeNode ? `<circle class="india-city-ring" cx="${c.x}" cy="${c.y}" r="6.5"/>` : ''}
+        <circle class="india-city-dot" cx="${c.x}" cy="${c.y}" r="${activeNode ? 3.2 : 2.3}"/>
+        <text class="india-city-label" x="${(c.x + dx).toFixed(1)}" y="${(c.y + dy).toFixed(1)}" text-anchor="${anchor}">${esc(c.label)}</text>
+      </g>`;
+    }).join('');
+
+    return `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">India corridor tracker</div>
+          <h1>Live GPS tracking.</h1>
+          <p class="page-desc">Simulated real-time highway coordinates across India. Pick any truck on the right to inspect its route path and live truck model.</p>
+        </div>
+        ${user.role === 'customer' && !isKycApproved(user) ? `<div class="page-actions"><button class="btn btn--primary" type="button" data-action="nav" data-route="verification">${icon('idcard', 16)} Verify KYC to book</button></div>` : ''}
+      </div>
+
+      <section class="gps-layout">
+        <div class="gps-map-card">
+          <div class="gps-stage">
+            <div class="gps-hud">
+              <div class="gps-hud__info">
+                <span class="gps-live-pill${pausedCls}">
+                  <span class="gps-live-pill__dot"></span>
+                  ${ui.gpsLive ? 'Live telemetry · India' : 'Tracking paused'}
+                </span>
+                <div class="gps-hud__title">${esc(active.title)}</div>
+                <div class="gps-hud__route">
+                  <span class="mono">${esc(active.rcNumber)}</span>
+                  <span>·</span>
+                  <span class="gps-route-inline">${esc(shortCity(active.fromCity))} ${icon('arrowRight', 13)} ${esc(shortCity(active.toCity))}</span>
+                  <span>·</span>
+                  <span>${esc(active.bodyType)}</span>
+                </div>
+              </div>
+              <div class="gps-hud__actions">
+                <button class="btn btn--outline btn--sm" type="button" data-action="gps-toggle">
+                  ${ui.gpsLive ? 'Pause live feed' : 'Resume live feed'}
+                </button>
+              </div>
+            </div>
+
+            <div class="india-map-wrap">
+              <svg class="india-map" viewBox="0 0 560 600" role="img" aria-label="Map of India showing simulated live truck GPS location and route path">
+                <path class="india-land" d="${INDIA_MAP_PATH}"/>
+                ${bgCorridorSvg}
+                <path class="gps-route-bg" d="${g.dFull}"/>
+                <path id="gpsPathDone" class="gps-route-done" d="${g.dDone}"/>
+                <path id="gpsPathLeft" class="gps-route-left${pausedCls}" d="${g.dLeft}"/>
+                ${cityDotsSvg}
+                ${toyTruckSVG(g)}
+              </svg>
+            </div>
+
+            <div class="gps-legend">
+              <div class="gps-legend__items">
+                <span class="gps-legend__item"><span class="gps-swatch"></span> Covered corridor</span>
+                <span class="gps-legend__item"><span class="gps-swatch gps-swatch--dash"></span> Remaining route</span>
+              </div>
+              <span>UI simulation · National highway model</span>
+            </div>
+          </div>
+
+          <div class="gps-telemetry">
+            <div class="gps-stat">
+              <span>Live speed</span>
+              <strong id="gpsSpeed">${ui.gpsLive ? speed : 0} km/h</strong>
+              <small>${ui.gpsLive ? 'Cruising NH corridor' : 'Feed paused'}</small>
+            </div>
+            <div class="gps-stat">
+              <span>Route progress</span>
+              <strong id="gpsProgress">${pct}%</strong>
+              <small id="gpsRemKm">${g.coveredKm} / ${g.totalKm} km</small>
+            </div>
+            <div class="gps-stat">
+              <span>Est. arrival</span>
+              <strong id="gpsEta">${ui.gpsLive ? formatEta(g.remKm, speed) : 'Paused'}</strong>
+              <small>To ${esc(shortCity(active.toCity))}</small>
+            </div>
+            <div class="gps-stat">
+              <span>Coordinates</span>
+              <strong id="gpsCoords" class="mono">${g.lat}° N, ${g.lon}° E</strong>
+              <small>${esc(shortCity(active.fromCity))} origin</small>
+            </div>
+          </div>
+        </div>
+
+        <aside class="gps-rail">
+          <div class="gps-rail-head">
+            <h3>Active fleet (${trucks.length})</h3>
+            <span>Tap to track</span>
+          </div>
+          <div class="gps-list">
+            ${trucks.map((t, i) => {
+              const isAct = t.id === active.id;
+              const p = Math.round(progressForTruck(t, i) * 100);
+              const km = routeDistanceKm(cityCoord(t.fromCity), cityCoord(t.toCity));
+              return `
+                <button class="gps-item${isAct ? ' is-active' : ''}" type="button" data-action="gps-select" data-id="${esc(t.id)}">
+                  <div class="gps-item__top">
+                    <span class="gps-item__plate">${esc(t.rcNumber)}</span>
+                    <span class="gps-item__pct" data-gps-pct="${esc(t.id)}">${p}%</span>
+                  </div>
+                  <div class="gps-item__title">${esc(t.title)}</div>
+                  <div class="gps-item__route">${esc(shortCity(t.fromCity))} ${icon('arrowRight', 13)} ${esc(shortCity(t.toCity))}</div>
+                  <div class="gps-item__bar"><span class="gps-item__fill" data-gps-bar="${esc(t.id)}" style="width:${p}%"></span></div>
+                  <div class="gps-item__meta">
+                    <span>${esc(t.bodyType)} · ${t.capacity}T</span>
+                    <span>${km} km corridor</span>
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+        </aside>
+      </section>`;
+  }
+
   function contentView(user) {
     switch (ui.route) {
       case 'overview': return user.role === 'transporter' ? transporterOverview(user) : user.role === 'admin' ? adminOverview(user) : customerOverview(user);
       case 'browse': return customerBrowse(user);
       case 'my-bids': return customerBidsPage(user);
+      case 'gps': return gpsPage(user);
       case 'verification': return user.role === 'customer' ? customerVerificationPage(user) : adminVerificationPage(user);
       case 'fleet': return transporterFleetPage(user);
       case 'add-truck': return transporterTruckFormPage(user);
@@ -3428,6 +3797,14 @@
 
     switch (action) {
       case 'nav': navigate(el.dataset.route || 'overview'); break;
+      case 'gps-select':
+        ui.gpsTruckId = el.dataset.id || null;
+        renderApp();
+        break;
+      case 'gps-toggle':
+        ui.gpsLive = !ui.gpsLive;
+        renderApp();
+        break;
       case 'toggle-sidebar': toggleSidebar(); break;
       case 'close-sidebar': closeSidebar(); break;
       case 'open-notifs':
