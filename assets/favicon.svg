@@ -7,5 +7,5 @@
     <circle cx="17" cy="17" r="2"/>
     <path d="M8.5 17H15"/>
   </g>
-  <text x="32" y="53" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="800" letter-spacing="1.5" fill="#ffffff">JG</text>
+  <text x="32" y="53" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5" fill="#ffffff">JG</text>
 </svg>

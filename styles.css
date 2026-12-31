@@ -23,9 +23,10 @@
   --r-lg: 20px;
   --r-xl: 26px;
   --pill: 999px;
-  --sans: "Helvetica Neue", Helvetica, Arial, "Segoe UI", sans-serif;
-  --serif: Georgia, "Times New Roman", Times, serif;
-  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --sans: "Inter", sans-serif;
+  --serif: "Inter", sans-serif;
+  --mono: "Inter", sans-serif;
+  --display: "Inter", sans-serif;
   --ease: cubic-bezier(.22, .8, .25, 1);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 28px rgba(0, 0, 0, .05);
   --shadow-md: 0 22px 60px rgba(0, 0, 0, .16);
@@ -33,10 +34,16 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { color-scheme: light; -webkit-text-size-adjust: 100%; scrollbar-color: #bdbdbd transparent; }
+html {
+  color-scheme: light; -webkit-text-size-adjust: 100%; scrollbar-color: #bdbdbd transparent;
+  font-family: "Inter", sans-serif; font-optical-sizing: auto; font-weight: 200; font-style: normal;
+}
 body {
   margin: 0;
-  font-family: var(--sans);
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 200;
+  font-style: normal;
   font-size: 15px;
   line-height: 1.5;
   color: var(--ink);
@@ -46,23 +53,25 @@ body {
   overflow-x: hidden;
 }
 html.modal-open, html.modal-open body { overflow: hidden; }
-h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; font-weight: 200; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 img, svg { display: block; }
+svg text { font-family: "Inter", sans-serif; }
 img { max-width: 100%; }
 a { color: inherit; }
 [hidden] { display: none !important; }
 ::selection { background: var(--ink); color: #fff; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 .serif-em, h1 em, h2 em, h3 em {
-  font-family: var(--serif);
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
   font-style: italic;
-  font-weight: 400;
+  font-weight: 200;
   letter-spacing: -.035em;
 }
-.mono { font-family: var(--mono); }
+.mono { font-family: "Inter", sans-serif; font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .nowrap { white-space: nowrap; }
 .sr-only {
@@ -424,7 +433,7 @@ a { color: inherit; }
 .auth-back:hover { color: var(--ink); }
 .btn--google { background: #fff; color: var(--ink); border: 1px solid var(--line-2); height: 50px; font-size: 14px; }
 .btn--google:hover { border-color: var(--ink); background: #fafafa; }
-.g-mark { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-2); font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink); background: #fff; }
+.g-mark { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-2); font-family: var(--sans); font-size: 13px; font-weight: 500; line-height: 1; color: var(--ink); background: #fff; }
 .g-mark--lg { width: 34px; height: 34px; font-size: 17px; }
 .auth-fineprint { margin-top: 9px; text-align: center; font-size: 11px; color: var(--muted-2); line-height: 1.5; }
 .otp-input { height: 58px; text-align: center; font-size: 25px; font-weight: 700; letter-spacing: .42em; padding: 0 0 0 .42em; font-family: var(--mono); }
@@ -1541,6 +1550,19 @@ a { color: inherit; }
   .demo-box { margin-top: 16px; padding-top: 14px; }
   .demo-row { padding-top: 6px; padding-bottom: 6px; }
   .auth-form { margin-top: 16px; gap: 10px; }
+}
+
+/* ==========================================================================
+   UNIVERSAL INTER 200 TYPOGRAPHY
+   ========================================================================== */
+html, body, body *, body *::before, body *::after {
+  font-family: "Inter", sans-serif !important;
+  font-optical-sizing: auto;
+  font-weight: 200;
+  font-style: normal;
+}
+.serif-em, h1 em, h2 em, h3 em, .brand__sub em {
+  font-style: italic;
 }
 
 

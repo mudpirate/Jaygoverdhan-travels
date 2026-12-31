@@ -169,18 +169,18 @@
       <rect x="16" y="16" width="728" height="428" rx="18" fill="#ffffff" stroke="#111111" stroke-width="2"/>
       <rect x="16" y="16" width="728" height="78" rx="18" fill="#0a0a0a"/>
       <rect x="16" y="74" width="728" height="20" fill="#0a0a0a"/>
-      <text x="46" y="52" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="4" fill="#ffffff">DEMO AADHAAR</text>
-      <text x="46" y="75" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="2" fill="#a8a8a8">SAMPLE DOCUMENT · NOT A GOVERNMENT ID</text>
+      <text x="46" y="52" font-family="Inter, sans-serif" font-size="16" font-weight="600" letter-spacing="4" fill="#ffffff">DEMO AADHAAR</text>
+      <text x="46" y="75" font-family="Inter, sans-serif" font-size="11" font-weight="200" letter-spacing="2" fill="#a8a8a8">SAMPLE DOCUMENT · NOT A GOVERNMENT ID</text>
       <rect x="46" y="126" width="154" height="184" rx="10" fill="#e9e9e9" stroke="#bcbcbc" stroke-width="1.5"/>
-      <text x="123" y="224" text-anchor="middle" font-family="Georgia, serif" font-size="54" font-style="italic" fill="#555555">${esc(ini)}</text>
-      <text x="238" y="158" font-family="Arial, Helvetica, sans-serif" font-size="12" letter-spacing="2" fill="#777777">NAME</text>
-      <text x="238" y="186" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#0a0a0a">${esc(safe(name))}</text>
-      <text x="238" y="236" font-family="Arial, Helvetica, sans-serif" font-size="12" letter-spacing="2" fill="#777777">AADHAAR NUMBER</text>
-      <text x="238" y="266" font-family="Consolas, monospace" font-size="28" font-weight="700" letter-spacing="2" fill="#0a0a0a">${esc(fmtAadhaar(number))}</text>
-      <text x="46" y="352" font-family="Arial, Helvetica, sans-serif" font-size="12" letter-spacing="2" fill="#777777">ADDRESS</text>
-      <text x="46" y="378" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1b1b1b">${esc(line1)}</text>
-      <text x="46" y="401" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#1b1b1b">${esc(line2)}</text>
-      <text x="714" y="410" text-anchor="end" font-family="Consolas, monospace" font-size="13" fill="#8a8a8a" transform="rotate(-6 714 410)">DEMO · NOT VALID</text>
+      <text x="123" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="54" font-weight="200" font-style="italic" fill="#555555">${esc(ini)}</text>
+      <text x="238" y="158" font-family="Inter, sans-serif" font-size="12" font-weight="200" letter-spacing="2" fill="#777777">NAME</text>
+      <text x="238" y="186" font-family="Inter, sans-serif" font-size="26" font-weight="500" fill="#0a0a0a">${esc(safe(name))}</text>
+      <text x="238" y="236" font-family="Inter, sans-serif" font-size="12" font-weight="200" letter-spacing="2" fill="#777777">AADHAAR NUMBER</text>
+      <text x="238" y="266" font-family="Inter, sans-serif" font-size="28" font-weight="500" letter-spacing="2" fill="#0a0a0a">${esc(fmtAadhaar(number))}</text>
+      <text x="46" y="352" font-family="Inter, sans-serif" font-size="12" font-weight="200" letter-spacing="2" fill="#777777">ADDRESS</text>
+      <text x="46" y="378" font-family="Inter, sans-serif" font-size="17" font-weight="200" fill="#1b1b1b">${esc(line1)}</text>
+      <text x="46" y="401" font-family="Inter, sans-serif" font-size="17" font-weight="200" fill="#1b1b1b">${esc(line2)}</text>
+      <text x="714" y="410" text-anchor="end" font-family="Inter, sans-serif" font-size="13" font-weight="200" fill="#8a8a8a" transform="rotate(-6 714 410)">DEMO · NOT VALID</text>
     </svg>`;
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   }
@@ -1297,32 +1297,6 @@
     return mine.length ? [...mine] : listedTrucks();
   }
 
-  function toyTruckSVG(geom) {
-    const pausedCls = ui.gpsLive ? '' : ' is-paused';
-    return `<g id="gpsToyTruck" transform="translate(${geom.pos.x.toFixed(1)} ${geom.pos.y.toFixed(1)})">
-      <circle class="gps-radar-ring${pausedCls}" cx="0" cy="-2" r="15"/>
-      <circle class="gps-radar-ring gps-radar-ring--2${pausedCls}" cx="0" cy="-2" r="15"/>
-      <ellipse cx="0" cy="4.2" rx="17.5" ry="4" fill="rgba(10,10,10,0.22)"/>
-      <g id="gpsToyOrient" transform="scale(${(geom.facing * 1.12).toFixed(2)} 1.12) rotate(${geom.tilt.toFixed(1)})">
-        <g class="gps-toy-body${pausedCls}">
-          <polygon points="18,-9 28,-13 28,-2 18,-4" fill="rgba(10,10,10,0.09)"/>
-          <rect x="-17" y="-16" width="22" height="13.5" rx="3.2" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
-          <line x1="-11" y1="-15.5" x2="-11" y2="-3" stroke="rgba(10,10,10,0.16)" stroke-width="1"/>
-          <line x1="-1" y1="-15.5" x2="-1" y2="-3" stroke="rgba(10,10,10,0.16)" stroke-width="1"/>
-          <text x="-6" y="-7.2" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="6.4" font-weight="800" fill="#0a0a0a" letter-spacing="-0.3">JG</text>
-          <rect x="4.5" y="-6.2" width="3" height="2.4" fill="#0a0a0a"/>
-          <path d="M 6.5,-13.5 H 14.5 C 17,-13.5 19,-11.2 19,-8.4 V -2.5 H 6.5 Z" fill="#0a0a0a"/>
-          <path d="M 8.5,-11.7 H 13.8 C 15.6,-11.7 16.8,-10.2 17,-8.2 H 8.5 Z" fill="#ffffff"/>
-          <circle cx="11.5" cy="-15" r="1.8" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.3"/>
-          <circle cx="-9.5" cy="-1.6" r="4.5" fill="#0a0a0a"/>
-          <circle cx="-9.5" cy="-1.6" r="1.9" fill="#ffffff"/>
-          <circle cx="12.5" cy="-1.6" r="4.5" fill="#0a0a0a"/>
-          <circle cx="12.5" cy="-1.6" r="1.9" fill="#ffffff"/>
-        </g>
-      </g>
-    </g>`;
-  }
-
   function speedFor(idx, tickOffset = 0) {
     return Math.round(58 + Math.sin(tickOffset * 0.7 + idx * 1.9) * 8);
   }
@@ -1573,7 +1547,7 @@
           <rect x="-17" y="-16" width="22" height="13.5" rx="3.2" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>
           <line x1="-11" y1="-15.5" x2="-11" y2="-3" stroke="rgba(10,10,10,0.16)" stroke-width="1"/>
           <line x1="-1" y1="-15.5" x2="-1" y2="-3" stroke="rgba(10,10,10,0.16)" stroke-width="1"/>
-          <text x="-6" y="-7.2" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="6.4" font-weight="800" fill="#0a0a0a" letter-spacing="-0.3">JG</text>
+          <text x="-6" y="-7.2" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.4" font-weight="600" fill="#0a0a0a" letter-spacing="-0.3">JG</text>
           <rect x="4.5" y="-6.2" width="3" height="2.4" fill="#0a0a0a"/>
           <path d="M 6.5,-13.5 H 14.5 C 17,-13.5 19,-11.2 19,-8.4 V -2.5 H 6.5 Z" fill="#0a0a0a"/>
           <path d="M 8.5,-11.7 H 13.8 C 15.6,-11.7 16.8,-10.2 17,-8.2 H 8.5 Z" fill="#ffffff"/>
@@ -1755,7 +1729,7 @@
             <span class="gmap-float__toy" aria-hidden="true">
               <svg width="34" height="20" viewBox="-20 -18 42 24">
                 <rect x="-17" y="-16" width="22" height="13.5" rx="3.2" fill="#ffffff" stroke="#ffffff" stroke-width="1.2"/>
-                <text x="-6" y="-7.2" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="6.4" font-weight="800" fill="#0a0a0a">JG</text>
+                <text x="-6" y="-7.2" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.4" font-weight="600" fill="#0a0a0a">JG</text>
                 <path d="M 6.5,-13.5 H 14.5 C 17,-13.5 19,-11.2 19,-8.4 V -2.5 H 6.5 Z" fill="#ffffff"/>
                 <path d="M 8.5,-11.7 H 13.8 C 15.6,-11.7 16.8,-10.2 17,-8.2 H 8.5 Z" fill="#0a0a0a"/>
                 <circle cx="-9.5" cy="-1.6" r="3.6" fill="#0a0a0a" stroke="#ffffff" stroke-width="1.4"/>
