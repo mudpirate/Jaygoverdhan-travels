@@ -218,7 +218,7 @@
     return `${head}
       <div class="filter-card">
         <div class="filter-chips">${statuses.map((st) => `<button type="button" class="chip${uiExt.biltyFilter === st ? ' is-active' : ''}" data-action="log-bilty-filter" data-val="${st}">${st === 'ALL' ? `All (${L.shipments.length})` : st.replace(/_/g, ' ')}</button>`).join('')}</div>
-        <div class="search-box">${ctx.icon('search', 16)}<input id="biltySearchInput" type="search" value="${ctx.esc(uiExt.biltyQ)}" placeholder="Search LR, customer, city, plate..."></div>
+        <div class="search-box">${ctx.icon('search', 16)}<input id="biltySearchInput" class="input" type="search" value="${ctx.esc(uiExt.biltyQ)}" placeholder="Search LR, customer, city, plate..."></div>
       </div>
       <div class="table-card">
         <table class="data-table data-table--cards">

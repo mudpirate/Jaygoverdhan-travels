@@ -36,13 +36,13 @@
 *, *::before, *::after { box-sizing: border-box; }
 html {
   color-scheme: light; -webkit-text-size-adjust: 100%; scrollbar-color: #bdbdbd transparent;
-  font-family: "Inter", sans-serif; font-optical-sizing: auto; font-weight: 300; font-style: normal;
+  font-family: "Inter", sans-serif; font-optical-sizing: auto; font-weight: 400; font-style: normal;
 }
 body {
   margin: 0;
   font-family: "Inter", sans-serif;
   font-optical-sizing: auto;
-  font-weight: 300;
+  font-weight: 400;
   font-style: normal;
   font-size: 15px;
   line-height: 1.5;
@@ -53,7 +53,7 @@ body {
   overflow-x: hidden;
 }
 html.modal-open, html.modal-open body { overflow: hidden; }
-h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; font-weight: 300; }
+h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; font-weight: 400; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
@@ -68,7 +68,7 @@ a { color: inherit; }
   font-family: "Inter", sans-serif;
   font-optical-sizing: auto;
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -.035em;
 }
 .mono { font-family: "Inter", sans-serif; font-variant-numeric: tabular-nums; }
@@ -754,14 +754,14 @@ a { color: inherit; }
    BROWSE / TRUCK CARDS
    ========================================================================== */
 .filter-card {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 11px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 11px;
   margin-bottom: 14px; background: #fff; border: 1px solid var(--line); border-radius: 18px;
 }
-.search-box { position: relative; flex: 1 1 230px; min-width: 0; }
+.search-box { position: relative; flex: 1 1 220px; min-width: 180px; }
 .search-box > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-.search-box .input { height: 42px; padding-left: 39px; border-radius: var(--pill); border-color: transparent; background: var(--paper-2); }
-.search-box .input:focus { background: #fff; border-color: var(--ink); }
-.filter-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.search-box .input, .search-box input { width: 100%; height: 42px; padding: 0 14px 0 39px; border: 1px solid transparent; border-radius: var(--pill); background: var(--paper-2); outline: none; font-size: 13.5px; }
+.search-box .input:focus, .search-box input:focus { background: #fff; border-color: var(--ink); }
+.filter-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .chip {
   height: 34px; padding: 0 13px; border: 1px solid var(--line); border-radius: var(--pill);
   background: #fff; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap;
@@ -1049,7 +1049,7 @@ a { color: inherit; }
 .tab-pill:hover { border-color: var(--ink); color: var(--ink); }
 .tab-pill.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
 .tab-pill em { font-style: normal; font-family: var(--mono); font-size: 9.5px; opacity: .7; }
-.table-card { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 20px; }
+.table-card { overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border: 1px solid var(--line); border-radius: 20px; }
 .table-scroll { overflow-x: auto; }
 .data-table { width: 100%; border-collapse: collapse; min-width: 660px; }
 .data-table th { padding: 13px 16px; text-align: left; background: #fafafa; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 8.5px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
@@ -1652,13 +1652,119 @@ a { color: inherit; }
   .print-doc { position: fixed; inset: 0; border: 0; border-radius: 0; padding: 12mm; }
 }
 
+/* ---------- WhatsApp Enquiry button (monochrome) ---------- */
+.btn--whatsapp { margin-top: 10px; gap: 9px; letter-spacing: -.005em; }
+.side-wa {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 11px; margin-bottom: 8px;
+  border: 1px solid #3c3c3c; border-radius: 13px; background: #fff; color: var(--ink);
+  text-decoration: none; transition: transform .18s var(--ease), opacity .18s;
+}
+.side-wa:hover { transform: translateY(-1px); opacity: .92; }
+.side-wa__icon { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--ink); color: #fff; }
+.side-wa__txt { flex: 1; min-width: 0; }
+.side-wa__txt strong { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink); }
+.side-wa__txt span { display: block; margin-top: 1px; font-size: 10px; color: var(--muted); }
+.side-wa > svg { color: var(--ink); flex: none; }
+
+.whatsapp-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 42;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 18px; border-radius: 999px;
+  background: var(--ink); color: #fff; border: 1px solid rgba(255, 255, 255, .24);
+  text-decoration: none; font-size: 13px; font-weight: 500;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+  transition: transform .2s var(--ease), box-shadow .2s;
+}
+.whatsapp-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(0, 0, 0, .36); }
+.whatsapp-fab svg { flex: none; }
+.whatsapp-fab__short { display: none; }
+
+/* ---------- Responsive polish for all screens & modules ---------- */
+.page { padding-bottom: 92px; }
+.overview-grid:has(.table-card) { grid-template-columns: minmax(0, 1fr); }
+.toast-root { bottom: 76px; }
+.panel { min-width: 0; }
+.form-card { min-width: 0; }
+.table-card--flat { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-card--flat .data-table { min-width: 600px; }
+.modal-card--lg { width: min(860px, 100%); }
+.hero-track-bar .input { flex: 1; min-width: 0; }
+.hero-track-bar .btn { flex: none; }
+.stat-card__value { overflow-wrap: anywhere; }
+
+@media (max-width: 1280px) {
+  .stats-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .auth { padding-bottom: 0; }
+  .auth-panel { padding-bottom: 86px; }
+  .topbar { gap: 8px; }
+  .topbar__right { gap: 6px; }
+}
+@media (max-width: 760px) {
+  .page { padding: 18px 14px 96px; }
+  .page-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .page-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .subtabs {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding: 4px; gap: 5px;
+  }
+  .subtabs::-webkit-scrollbar { display: none; }
+  .subtab { flex: none; white-space: nowrap; }
+  .filter-card { padding: 10px; gap: 8px; }
+  .filter-chips { width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
+  .filter-chips::-webkit-scrollbar { display: none; }
+  .search-box { flex: 1 1 100%; min-width: 0; }
+  .data-table--cards { min-width: 0 !important; }
+  .table-card--flat .data-table--cards { min-width: 0 !important; }
+  .gps-toolbar { flex-direction: column; align-items: stretch; }
+  .gps-seg { width: 100%; }
+  .gps-seg__btn { flex: 1; justify-content: center; }
+  .gps-zoom-bar { width: 100%; justify-content: space-between; }
+  .hero-track-bar { flex-wrap: wrap; }
+  .hero-track-bar .input { flex: 1 1 100%; }
+  .hero-track-bar .btn { width: 100%; }
+  .form-card__head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .data-table--cards td.cell-action { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .data-table--cards td.cell-action .btn-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 6px; width: 100%; }
+  .data-table--cards td.cell-action .btn-row .btn { width: 100%; height: 34px; font-size: 12px; }
+  .data-table--cards td[data-label]:not(.cell-action) { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 2px 10px; align-items: start; }
+  .data-table--cards td[data-label]:not(.cell-action)::before { grid-column: 1; grid-row: 1 / span 2; }
+  .data-table--cards td[data-label]:not(.cell-action) > * { grid-column: 2; text-align: right; justify-self: end; max-width: 100%; overflow-wrap: anywhere; }
+  .doc-tbl { display: block; overflow-x: auto; white-space: nowrap; }
+  .whatsapp-fab { right: 14px; bottom: 14px; height: 42px; padding: 0 15px; font-size: 12.5px; }
+  .toast-root { bottom: 68px; }
+}
+@media (max-width: 520px) {
+  .whatsapp-fab__full { display: none; }
+  .whatsapp-fab__short { display: inline; }
+}
+@media (max-width: 430px) {
+  .page { padding: 16px 12px 92px; }
+  .stat-card { padding: 12px; min-height: 112px; }
+  .stat-card__value { font-size: clamp(1.25rem, 5.2vw, 1.6rem); margin-top: 8px; }
+  .stat-card__top { font-size: 8px; letter-spacing: .07em; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .topbar { padding: 0 12px; height: 58px; }
+  .crumbs { font-size: 11px; }
+  .crumbs strong { max-width: 150px; }
+}
+@media (max-width: 360px) {
+  .stats-grid { gap: 8px; }
+  .stat-card__value { font-size: 1.2rem; }
+  .gps-zoom-bar .btn { padding: 0 10px; font-size: 11.5px; }
+}
+@media print {
+  .whatsapp-fab, .side-wa, .toast-root { display: none !important; }
+}
+
 /* ==========================================================================
-   UNIVERSAL INTER 200 TYPOGRAPHY
+   UNIVERSAL INTER 400 TYPOGRAPHY
    ========================================================================== */
 html, body, body *, body *::before, body *::after {
   font-family: "Inter", sans-serif !important;
   font-optical-sizing: auto;
-  font-weight: 300;
+  font-weight: 400;
   font-style: normal;
 }
 .serif-em, h1 em, h2 em, h3 em, .brand__sub em {

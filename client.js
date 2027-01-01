@@ -142,7 +142,8 @@
     helpCircle: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
     barChart: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
-    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>'
+    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>',
+    whatsapp: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9.5 9.2c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.4.5c-.1.1-.2.3-.1.5a6.1 6.1 0 0 0 2.6 2.6c.2.1.4 0 .5-.1l.5-.4c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .2 0 .4-.4.6a2.3 2.3 0 0 1-1.9.4 7.7 7.7 0 0 1-5.4-5.4 2.3 2.3 0 0 1 .4-1.9z"/>'
   };
   function icon(name, size = 18, cls = '') {
     const body = ICONS[name];
@@ -177,17 +178,17 @@
       <rect x="16" y="16" width="728" height="78" rx="18" fill="#0a0a0a"/>
       <rect x="16" y="74" width="728" height="20" fill="#0a0a0a"/>
       <text x="46" y="52" font-family="Inter, sans-serif" font-size="16" font-weight="600" letter-spacing="4" fill="#ffffff">DEMO AADHAAR</text>
-      <text x="46" y="75" font-family="Inter, sans-serif" font-size="11" font-weight="300" letter-spacing="2" fill="#a8a8a8">SAMPLE DOCUMENT · NOT A GOVERNMENT ID</text>
+      <text x="46" y="75" font-family="Inter, sans-serif" font-size="11" font-weight="400" letter-spacing="2" fill="#a8a8a8">SAMPLE DOCUMENT · NOT A GOVERNMENT ID</text>
       <rect x="46" y="126" width="154" height="184" rx="10" fill="#e9e9e9" stroke="#bcbcbc" stroke-width="1.5"/>
-      <text x="123" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="54" font-weight="300" font-style="italic" fill="#555555">${esc(ini)}</text>
-      <text x="238" y="158" font-family="Inter, sans-serif" font-size="12" font-weight="300" letter-spacing="2" fill="#777777">NAME</text>
+      <text x="123" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-size="54" font-weight="400" font-style="italic" fill="#555555">${esc(ini)}</text>
+      <text x="238" y="158" font-family="Inter, sans-serif" font-size="12" font-weight="400" letter-spacing="2" fill="#777777">NAME</text>
       <text x="238" y="186" font-family="Inter, sans-serif" font-size="26" font-weight="500" fill="#0a0a0a">${esc(safe(name))}</text>
-      <text x="238" y="236" font-family="Inter, sans-serif" font-size="12" font-weight="300" letter-spacing="2" fill="#777777">AADHAAR NUMBER</text>
+      <text x="238" y="236" font-family="Inter, sans-serif" font-size="12" font-weight="400" letter-spacing="2" fill="#777777">AADHAAR NUMBER</text>
       <text x="238" y="266" font-family="Inter, sans-serif" font-size="28" font-weight="500" letter-spacing="2" fill="#0a0a0a">${esc(fmtAadhaar(number))}</text>
-      <text x="46" y="352" font-family="Inter, sans-serif" font-size="12" font-weight="300" letter-spacing="2" fill="#777777">ADDRESS</text>
-      <text x="46" y="378" font-family="Inter, sans-serif" font-size="17" font-weight="300" fill="#1b1b1b">${esc(line1)}</text>
-      <text x="46" y="401" font-family="Inter, sans-serif" font-size="17" font-weight="300" fill="#1b1b1b">${esc(line2)}</text>
-      <text x="714" y="410" text-anchor="end" font-family="Inter, sans-serif" font-size="13" font-weight="300" fill="#8a8a8a" transform="rotate(-6 714 410)">DEMO · NOT VALID</text>
+      <text x="46" y="352" font-family="Inter, sans-serif" font-size="12" font-weight="400" letter-spacing="2" fill="#777777">ADDRESS</text>
+      <text x="46" y="378" font-family="Inter, sans-serif" font-size="17" font-weight="400" fill="#1b1b1b">${esc(line1)}</text>
+      <text x="46" y="401" font-family="Inter, sans-serif" font-size="17" font-weight="400" fill="#1b1b1b">${esc(line2)}</text>
+      <text x="714" y="410" text-anchor="end" font-family="Inter, sans-serif" font-size="13" font-weight="400" fill="#8a8a8a" transform="rotate(-6 714 410)">DEMO · NOT VALID</text>
     </svg>`;
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   }
@@ -672,6 +673,24 @@
     return ['u_admin', 'u_gurpreet', 'u_aarav', 'u_driver', 'u_neha', 'u_kabir'].filter((id) => findUser(id));
   }
 
+  function whatsappHref(user) {
+    const raw = String(state?.logistics?.orgSettings?.phone || '9000000000').replace(/\D/g, '');
+    const num = raw.length === 10 ? `91${raw}` : (raw || '919000000000');
+    const org = state?.logistics?.orgSettings?.orgName || 'Jay Govardhan Road Lines';
+    const msg = user
+      ? `Hi ${org}, I am ${user.name} (${roleLabel(user.role)}). I have an enquiry regarding truck booking / shipment.`
+      : `Hi ${org}, I would like to enquire about truck rental, freight booking, or LR tracking.`;
+    return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function whatsappFabHTML(user) {
+    return `<a class="whatsapp-fab" href="${esc(whatsappHref(user))}" target="_blank" rel="noopener noreferrer" aria-label="Enquiry on WhatsApp">
+      ${icon('whatsapp', 18)}
+      <span class="whatsapp-fab__full">Enquiry on WhatsApp</span>
+      <span class="whatsapp-fab__short">WhatsApp</span>
+    </a>`;
+  }
+
   function authView() {
     return `
       <div class="auth">
@@ -709,6 +728,7 @@
               <input id="publicTrackInput" type="text" class="input mono" placeholder="Track LR / Shipment # (e.g. 123456991)" aria-label="Track LR or shipment number">
               <button type="button" class="btn btn--outline btn--sm" data-action="log-track-lookup">${icon('search', 14)} Track</button>
             </div>
+            <a class="btn btn--primary btn--block btn--whatsapp" href="${esc(whatsappHref(null))}" target="_blank" rel="noopener noreferrer">${icon('whatsapp', 17)} Enquiry on WhatsApp</a>
             <div class="auth-foot">
               <span>Front-end demo · data stays in this browser</span>
               <span class="auth-foot__links">
@@ -1053,6 +1073,11 @@
           ${items}
         </nav>
         <div class="side-spacer"></div>
+        <a class="side-wa" href="${esc(whatsappHref(user))}" target="_blank" rel="noopener noreferrer">
+          <span class="side-wa__icon">${icon('whatsapp', 15)}</span>
+          <span class="side-wa__txt"><strong>Enquiry on WhatsApp</strong><span>Instant freight &amp; booking help</span></span>
+          ${icon('arrowUpRight', 14)}
+        </a>
         <button type="button" class="side-demo" data-action="switch-account">
           <span class="side-demo__icon">${icon('refresh', 15)}</span>
           <span class="side-demo__txt"><strong>Switch demo account</strong><span>Jump between roles instantly</span></span>
@@ -1221,7 +1246,7 @@
     ui._scrollTop = false;
     const root = $('#app');
     if (!user) {
-      root.innerHTML = authView();
+      root.innerHTML = authView() + whatsappFabHTML(null);
     } else {
       if (!isAllowedRoute(user, ui.route)) ui.route = 'overview';
       root.innerHTML = `<div class="shell" id="shell">
@@ -1231,7 +1256,7 @@
           ${topbarView(user)}
           <main class="page" id="page">${contentView(user)}</main>
         </div>
-      </div>`;
+      </div>${whatsappFabHTML(user)}`;
     }
     syncGpsLoop();
     window.scrollTo(0, y);
