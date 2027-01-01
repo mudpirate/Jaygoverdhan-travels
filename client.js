@@ -87,8 +87,8 @@
     return 'Good evening';
   };
   const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || '?';
-  const roleLabel = (role) => ({ transporter: 'Transporter', customer: 'Customer', admin: 'Admin' }[role] || role);
-  const workspaceLabel = (role) => ({ transporter: 'Transporter workspace', customer: 'Customer workspace', admin: 'Admin console' }[role] || 'Workspace');
+  const roleLabel = (role) => ({ transporter: 'Transporter', customer: 'Customer', admin: 'Org Admin', driver: 'Driver' }[role] || role);
+  const workspaceLabel = (role) => ({ transporter: 'Transporter workspace', customer: 'Customer workspace', admin: 'Operations Control Center', driver: 'Driver Portal' }[role] || 'Workspace');
   const shortName = (user) => String(user?.name || '').trim().split(/\s+/)[0] || 'there';
   const bookingRef = (bid) => `JGRL-${String(bid.id).replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase()}`;
   const plural = (n, word, many) => `${n} ${n === 1 ? word : (many || `${word}s`)}`;
@@ -135,7 +135,14 @@
     sparkle: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/>',
     wallet: '<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7H5"/><path d="M16 14h.01"/>',
     route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>',
-    gps: '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>'
+    gps: '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>',
+    fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+    camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    helpCircle: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+    barChart: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
+    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>'
   };
   function icon(name, size = 18, cls = '') {
     const body = ICONS[name];
@@ -361,7 +368,8 @@
       { id: 'n_13', userId: 'u_ramesh', type: 'bid', title: 'New bid from Kabir Singh', body: '₹30,500 for BharatBenz 3532R · Chennai → Bengaluru', link: 'requests', read: false, createdAt: agoH(6) }
     ];
 
-    return { version: 1, seededAt: nowISO(), users, trucks, bids, notifications };
+    const base = { version: 1, seededAt: nowISO(), users, trucks, bids, notifications };
+    return window.JGRLData ? window.JGRLData.ensureLogistics(base) : base;
   }
 
   /* ---------- Store, session, accessors ---------- */
@@ -370,7 +378,9 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === 1 && Array.isArray(parsed.users) && Array.isArray(parsed.trucks) && Array.isArray(parsed.bids) && Array.isArray(parsed.notifications)) return parsed;
+        if (parsed && parsed.version === 1 && Array.isArray(parsed.users) && Array.isArray(parsed.trucks) && Array.isArray(parsed.bids) && Array.isArray(parsed.notifications)) {
+          return window.JGRLData ? window.JGRLData.ensureLogistics(parsed) : parsed;
+        }
       }
     } catch (error) { /* fall through to seed */ }
     const seeded = seedState();
@@ -641,7 +651,8 @@
   }
 
   function demoMeta(user) {
-    if (user.role === 'admin') return 'Admin · Full network view';
+    if (user.role === 'admin') return 'Org Admin · Operations, Fleet, Billing & GPS';
+    if (user.role === 'driver') return 'Driver Portal · Assigned loads, Live GPS & POD';
     if (user.role === 'transporter') {
       const n = trucksOf(user.id).length;
       const p = pendingBidsForTransporter(user.id).length;
@@ -658,7 +669,7 @@
   }
 
   function demoAccountIds() {
-    return ['u_admin', 'u_gurpreet', 'u_aarav', 'u_neha', 'u_kabir'].filter((id) => findUser(id));
+    return ['u_admin', 'u_gurpreet', 'u_aarav', 'u_driver', 'u_neha', 'u_kabir'].filter((id) => findUser(id));
   }
 
   function authView() {
@@ -694,6 +705,10 @@
         <section class="auth-panel">
           <div class="auth-box">
             ${authStepHTML()}
+            <div class="hero-track-bar">
+              <input id="publicTrackInput" type="text" class="input mono" placeholder="Track LR / Shipment # (e.g. 123456991)" aria-label="Track LR or shipment number">
+              <button type="button" class="btn btn--outline btn--sm" data-action="log-track-lookup">${icon('search', 14)} Track</button>
+            </div>
             <div class="auth-foot">
               <span>Front-end demo · data stays in this browser</span>
               <span class="auth-foot__links">
@@ -923,36 +938,71 @@
   /* ---------- Shell, navigation, notifications ---------- */
   const NAV = {
     transporter: [
-      { route: 'overview', label: 'Overview', icon: 'grid' },
+      { route: 'overview', label: 'Dashboard', icon: 'grid', section: 'OPERATIONS' },
       { route: 'fleet', label: 'My fleet', icon: 'truck' },
       { route: 'add-truck', label: 'List a truck', icon: 'plus' },
       { route: 'requests', label: 'Bids & requests', icon: 'gavel', badge: 'pendingBids' },
-      { route: 'gps', label: 'Live GPS', icon: 'gps' }
+      { route: 'challan', label: 'Challan & POD', icon: 'clipboard', section: 'DISPATCH & FINANCE' },
+      { route: 'trips', label: 'Trips & Settlement', icon: 'route' },
+      { route: 'ledger', label: 'Vendor Ledger', icon: 'wallet' },
+      { route: 'gps', label: 'Live GPS', icon: 'gps' },
+      { route: 'support', label: 'Help & Support', icon: 'helpCircle', section: 'SYSTEM' }
     ],
     customer: [
-      { route: 'overview', label: 'Overview', icon: 'grid' },
-      { route: 'browse', label: 'Browse trucks', icon: 'search' },
-      { route: 'my-bids', label: 'My bids', icon: 'gavel', badge: 'activeBids' },
+      { route: 'overview', label: 'Dashboard', icon: 'grid', section: 'CUSTOMER PORTAL' },
+      { route: 'browse', label: 'Browse trucks & bids', icon: 'search' },
+      { route: 'book-shipment', label: 'Book Bilty / Shipment', icon: 'plus' },
+      { route: 'my-bids', label: 'My bids & bookings', icon: 'gavel', badge: 'activeBids' },
       { route: 'gps', label: 'Live GPS', icon: 'gps' },
-      { route: 'verification', label: 'Verification', icon: 'idcard' }
+      { route: 'pod', label: 'POD & Deliveries', icon: 'camera' },
+      { route: 'verification', label: 'Verification', icon: 'idcard', section: 'ACCOUNT' },
+      { route: 'support', label: 'Help & Support', icon: 'helpCircle' }
+    ],
+    driver: [
+      { route: 'overview', label: 'Dashboard', icon: 'grid', section: 'DRIVER PORTAL' },
+      { route: 'assignments', label: 'Assigned Loads', icon: 'clipboard' },
+      { route: 'gps', label: 'Live GPS Share', icon: 'gps' },
+      { route: 'trips', label: 'My Trip Expenses', icon: 'wallet' },
+      { route: 'pod', label: 'POD Upload', icon: 'camera' }
     ],
     admin: [
-      { route: 'overview', label: 'Overview', icon: 'grid' },
-      { route: 'verification', label: 'KYC approvals', icon: 'idcard', badge: 'pendingKyc' },
-      { route: 'customers', label: 'Customers', icon: 'users' },
-      { route: 'transporters', label: 'Transporters', icon: 'building' },
-      { route: 'bids', label: 'All bids', icon: 'gavel' },
-      { route: 'gps', label: 'Live GPS', icon: 'gps' }
+      { route: 'overview', label: 'Dashboard', icon: 'grid', section: 'OPERATIONS' },
+      { route: 'bilty', label: 'LR / Bilty Entry', icon: 'fileText' },
+      { route: 'challan', label: 'Challan & Crossing', icon: 'clipboard' },
+      { route: 'operations', label: 'Operations & GPS', icon: 'route' },
+      { route: 'manifest', label: 'Manifest & Transit', icon: 'layers' },
+      { route: 'pod', label: 'POD / Deliveries', icon: 'camera' },
+      { route: 'gps', label: 'Live GPS', icon: 'gps' },
+      { route: 'bids', label: 'Rental & Bids', icon: 'gavel' },
+      { route: 'fleet-master', label: 'Fleet Master', icon: 'truck', section: 'FLEET & RESOURCES' },
+      { route: 'trips', label: 'Trips & Settlement', icon: 'route' },
+      { route: 'vendors', label: 'Vendor Management', icon: 'building' },
+      { route: 'drivers', label: 'Driver & Payroll', icon: 'users' },
+      { route: 'billing', label: 'Billing & Invoices', icon: 'wallet', section: 'BILLING & ACCOUNTS' },
+      { route: 'ledger', label: 'Ledger Master', icon: 'list' },
+      { route: 'reports', label: 'Reports & Analytics', icon: 'barChart', section: 'DIRECTORY' },
+      { route: 'master-data', label: 'Master Data Setup', icon: 'idcard', badge: 'pendingKyc' },
+      { route: 'notifications', label: 'Notifications', icon: 'bell', section: 'SYSTEM & AUDIT' },
+      { route: 'support', label: 'Help & Support', icon: 'helpCircle' },
+      { route: 'settings', label: 'Settings', icon: 'settings' }
     ]
   };
   const PAGE_TITLES = {
-    overview: 'Overview', fleet: 'My fleet', 'add-truck': 'List a truck', requests: 'Bids & requests',
-    browse: 'Browse trucks', 'my-bids': 'My bids & bookings', gps: 'Live GPS', verification: 'Verification',
-    customers: 'Customers', transporters: 'Transporters', bids: 'All bids'
+    overview: 'Dashboard', fleet: 'My fleet', 'add-truck': 'List a truck', requests: 'Bids & requests',
+    browse: 'Browse trucks', 'my-bids': 'My bids & bookings', 'book-shipment': 'Book Bilty / Shipment',
+    gps: 'Live GPS', verification: 'Verification', customers: 'Customers', transporters: 'Transporters',
+    bids: 'Rental & Bids', bilty: 'LR / Bilty Entry', challan: 'Challan & Crossing', operations: 'Operations & GPS',
+    assignments: 'Assigned Loads', manifest: 'Manifest & Transit', pod: 'POD / Deliveries',
+    'fleet-master': 'Fleet Master', trips: 'Trips & Settlement', vendors: 'Vendor Management',
+    drivers: 'Driver & Payroll', billing: 'Billing & Invoices', ledger: 'Ledger Master',
+    reports: 'Reports & Analytics', 'master-data': 'Master Data & KYC', notifications: 'Notifications',
+    support: 'Help & Support', settings: 'Settings'
   };
 
   function isAllowedRoute(user, route) {
-    return Boolean(user && (NAV[user.role] || []).some((item) => item.route === route));
+    if (!user) return false;
+    if (user.role === 'admin' && ['verification', 'customers', 'transporters'].includes(route)) return true;
+    return (NAV[user.role] || []).some((item) => item.route === route);
   }
 
   function navBadge(user, item) {
@@ -965,8 +1015,9 @@
 
   function userTagsHTML(user) {
     if (!user) return '';
-    if (user.role === 'admin') return tagHTML('Admin', { variant: 'muted', iconName: 'shield' });
+    if (user.role === 'admin') return tagHTML('Org Admin', { variant: 'muted', iconName: 'shield' });
     if (user.role === 'transporter') return tagHTML('Transporter', { variant: 'muted', iconName: 'truck' });
+    if (user.role === 'driver') return tagHTML('Driver', { variant: 'muted', iconName: 'gps' });
     const tags = [];
     if (user.kycStatus === 'approved') tags.push(tagHTML('Approved', { variant: 'solid', iconName: 'check' }));
     else if (user.kycStatus === 'pending') tags.push(tagHTML('KYC in review', { variant: 'pending', iconName: 'clock' }));
@@ -980,11 +1031,14 @@
   }
 
   function sidebarView(user) {
-    const items = NAV[user.role].map((item) => {
-      const active = ui.route === item.route;
+    const lang = state.logistics?.orgSettings?.language || 'EN';
+    const items = (NAV[user.role] || []).map((item) => {
+      const active = ui.route === item.route || (user.role === 'admin' && item.route === 'master-data' && ui.route === 'verification');
       const badge = navBadge(user, item);
-      return `<button type="button" class="nav-item${active ? ' is-active' : ''}" data-action="nav" data-route="${item.route}" ${active ? 'aria-current="page"' : ''}>
-        ${icon(item.icon, 18)}<span>${esc(item.label)}</span>${badge > 0 ? `<span class="nav-item__badge">${badge}</span>` : ''}
+      const labelTxt = window.JGRLData ? window.JGRLData.translateLabel(item.label, lang) : item.label;
+      const head = item.section ? `<div class="side-label side-label--group">${esc(item.section)}</div>` : '';
+      return `${head}<button type="button" class="nav-item${active ? ' is-active' : ''}" data-action="nav" data-route="${item.route}" ${active ? 'aria-current="page"' : ''}>
+        ${icon(item.icon, 17)}<span>${esc(labelTxt)}</span>${badge > 0 ? `<span class="nav-item__badge">${badge}</span>` : ''}
       </button>`;
     }).join('');
     const subline = user.role === 'transporter' && user.companyName ? ` · ${esc(user.companyName)}` : '';
@@ -996,7 +1050,6 @@
           <span class="side-workspace__role">${esc(roleLabel(user.role))}${user.role === 'admin' ? ' · Amit' : ''}</span>
         </div>
         <nav class="side-nav" aria-label="Workspace">
-          <div class="side-label">Workspace</div>
           ${items}
         </nav>
         <div class="side-spacer"></div>
@@ -1019,6 +1072,7 @@
 
   function topbarView(user) {
     const unread = unreadNotifications(user.id).length;
+    const lang = state.logistics?.orgSettings?.language || 'EN';
     const title = PAGE_TITLES[ui.route] || 'Overview';
     return `
       <header class="topbar">
@@ -1028,6 +1082,7 @@
         </div>
         <div class="topbar__right">
           ${user.role === 'customer' ? `<div class="topbar__tags">${userTagsHTML(user)}</div>` : ''}
+          <button type="button" class="btn btn--outline btn--xs" data-action="log-lang" title="Toggle English / Hindi labels">${lang === 'HI' ? 'हिन्दी' : 'EN'}</button>
           <button type="button" class="icon-btn notif-btn" id="notifBell" data-action="open-notifs" aria-label="${unread ? `Notifications, ${unread} unread` : 'Notifications'}">
             ${icon('bell', 18)}${unread ? `<span class="notif-badge" id="notifBadge">${unread}</span>` : ''}
           </button>
@@ -1876,7 +1931,29 @@
       </section>`;
   }
 
+  function extCtx() {
+    return {
+      state, ui, esc, fmtINR: fmtMoney, fmtDate, shortCity, icon, tagHTML,
+      customers, pendingKycCount, notificationsFor, relTime: timeAgo, toast,
+      openModal, navigate, commit, renderApp, currentUser, trucksOf,
+      adminVerificationBody: adminVerificationPage,
+      openDocModal: (src, title, sub) => openModal(`
+        <div class="modal-card doc-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+          <div class="doc-modal__bar">
+            <div><strong>${esc(title)}</strong><span>${esc(sub || 'Demo document')}</span></div>
+            <button type="button" class="icon-btn icon-btn--sm icon-btn--plain" data-action="close-modal" aria-label="Close">${icon('x', 16)}</button>
+          </div>
+          <div class="doc-modal__img"><img src="${esc(src)}" alt="${esc(title)}"></div>
+          <div class="doc-modal__foot">${icon('info', 14)}<span>Preview stored in browser session.</span></div>
+        </div>`)
+    };
+  }
+
   function contentView(user) {
+    if (window.JGRLViews) {
+      const extHtml = window.JGRLViews.renderRoute(ui.route, user, extCtx());
+      if (extHtml != null) return extHtml;
+    }
     switch (ui.route) {
       case 'overview': return user.role === 'transporter' ? transporterOverview(user) : user.role === 'admin' ? adminOverview(user) : customerOverview(user);
       case 'browse': return customerBrowse(user);
@@ -4407,7 +4484,17 @@
       case 'withdraw-bid': openWithdrawConfirm(el.dataset.id || ''); break;
       case 'accept-bid': openConfirmAccept(el.dataset.id || ''); break;
       case 'decline-bid': openDeclineModal(el.dataset.id || ''); break;
-      default: break;
+      case 'mark-all-read': {
+        const user = currentUser();
+        if (user) {
+          commit((d) => { d.notifications.filter((n) => n.userId === user.id).forEach((n) => { n.read = true; }); });
+          toast('All notifications marked read.');
+        }
+        break;
+      }
+      default:
+        if (window.JGRLViews) window.JGRLViews.handleAction(action, el, extCtx());
+        break;
     }
   }
 
@@ -4430,6 +4517,8 @@
       closeModal();
       toast(key ? 'Google Maps API key saved.' : 'Using keyless Google Maps embed.');
       renderApp();
+    } else if (window.JGRLViews) {
+      window.JGRLViews.handleSubmit(kind, form, extCtx());
     }
   }
 
@@ -4439,6 +4528,12 @@
     if (t.id === 'browseSearch') {
       ui.browse.q = t.value;
       renderBrowseResults();
+      return;
+    }
+    if (t.id === 'biltySearchInput' && window.JGRLViews) {
+      window.JGRLViews.uiExt.biltyQ = t.value;
+      ui._focus = '#biltySearchInput';
+      renderApp();
       return;
     }
     const invalidWrap = t.closest('.is-invalid');
